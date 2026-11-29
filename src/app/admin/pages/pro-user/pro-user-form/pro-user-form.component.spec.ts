@@ -15,7 +15,8 @@ import { ServiceRole } from '@app/models/pro-user.model';
 import { TranslateModule } from '@ngx-translate/core';
 import { RxReactiveFormsModule } from '@rxweb/reactive-form-validators';
 import { Dropdown, DropdownModule } from 'primeng/dropdown';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { AlertMessageService } from '@app/core/alert-message.service';
 import { ProUserFormComponent } from './pro-user-form.component';
 
 const area1 = {
@@ -188,5 +189,69 @@ describe('ProUserFormComponent', () => {
     fixture.detectChanges();
 
     expect(component.form.value.phoneNumbers.length).toEqual(2);
+  });
+
+  it('should display specific email-already-exists alert when user creation fails in Keycloak', () => {
+    const alertMessageService = TestBed.inject(AlertMessageService);
+    const addSpy = spyOn(alertMessageService, 'add');
+    mockUsersApi.saveProUser.and.returnValue(
+      throwError(() => ({ email: 'enum.user-creation-error-message.user-already-exists' }))
+    );
+
+    component.form.patchValue({
+      title: 'MR',
+      firstname: 'Juan',
+      lastname: 'Perez',
+      role: 'SERVICE_USER',
+      email: 'existente@shn.gob.ve',
+      serviceId: '1',
+      serviceRole: 'SERVICE_VISITOR',
+      phoneNumbers: [{
+        description: 'Oficina',
+        number: { internationalNumber: '+58 412-1234567', countryCode: 'VE' }
+      }]
+    });
+    Object.values(component.form.controls).forEach(control => control.setErrors(null));
+    component.form.setErrors(null);
+
+    component.editUser();
+
+    expect(addSpy).toHaveBeenCalledWith(jasmine.objectContaining({
+      id: 'account-saved',
+      severity: 'error',
+      detail: 'account.creation.errors.enum.user-creation-error-message.user-already-exists'
+    }));
+  });
+
+  it('should fallback to generic error detail when saveProUser fails with unhandled error', () => {
+    const alertMessageService = TestBed.inject(AlertMessageService);
+    const addSpy = spyOn(alertMessageService, 'add');
+    mockUsersApi.saveProUser.and.returnValue(
+      throwError(() => ({ unhandled: 'message.unhandled-error' }))
+    );
+
+    component.form.patchValue({
+      title: 'MR',
+      firstname: 'Juan',
+      lastname: 'Perez',
+      role: 'SERVICE_USER',
+      email: 'nuevo@shn.gob.ve',
+      serviceId: '1',
+      serviceRole: 'SERVICE_VISITOR',
+      phoneNumbers: [{
+        description: 'Oficina',
+        number: { internationalNumber: '+58 412-1234567', countryCode: 'VE' }
+      }]
+    });
+    Object.values(component.form.controls).forEach(control => control.setErrors(null));
+    component.form.setErrors(null);
+
+    component.editUser();
+
+    expect(addSpy).toHaveBeenCalledWith(jasmine.objectContaining({
+      id: 'account-saved',
+      severity: 'error',
+      detail: 'message.error.api.account-saved'
+    }));
   });
 });

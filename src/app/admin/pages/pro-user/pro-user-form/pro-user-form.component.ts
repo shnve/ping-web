@@ -180,13 +180,24 @@ export class ProUserFormComponent implements OnInit, OnDestroy, OnChangeLang {
           .subscribe();
       }
 
-    }, (error: { message?: string }) => this.alertMessageService.add({
+    }, (error: { message?: string; email?: string; password?: string; user?: string }) => this.alertMessageService.add({
       id: 'account-saved',
       severity: 'error',
       summary: 'message.summary.error',
-      // PISAC: si el backend devuelve una clave de mensaje (ej. cuenta inexistente en Keycloak o correo ya usado), se muestra esa
-      detail: error?.message ?? 'message.error.api.account-saved'
+      // PISAC: muestra la clave i18n concreta del backend tanto al editar (error.message) como al crear (invalid-arguments)
+      detail: this.resolveSaveErrorDetail(error)
     })));
+  }
+
+  private resolveSaveErrorDetail(error: { message?: string; email?: string; password?: string; user?: string }): string {
+    if (error?.message) {
+      return error.message;
+    }
+    const creationError = error?.email ?? error?.password ?? error?.user;
+    if (typeof creationError === 'string' && creationError.startsWith('enum.user-creation-error-message.')) {
+      return `account.creation.errors.${creationError}`;
+    }
+    return 'message.error.api.account-saved';
   }
 
   isInvalidOrDirty(fieldName: string): boolean {
