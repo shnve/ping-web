@@ -19,7 +19,7 @@ export const environment = {
     // PISAC: Keycloak servido detrás de Nginx en /auth (mismo origen que el portal, sin exponer :8180)
     rootUrl: `${origin}/auth`,
     redirectUri: {
-      default: `${origin}/`
+      default: origin
     }
   },
 
