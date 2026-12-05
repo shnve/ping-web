@@ -256,6 +256,10 @@ export class WarningModalComponent extends DetailsModalComponent implements OnIn
     if (!isApprover) {
       return false;
     }
+    const currentUserId = this.authService.getAuthenticatedUser()?.id;
+    if (currentUserId && warning.approvalRequestedById && currentUserId === warning.approvalRequestedById) {
+      return false;
+    }
     if (warning.status === listWarningStatus.PENDING_APPROVAL) {
       return !!warning.canBePublished;
     }
