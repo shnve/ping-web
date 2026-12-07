@@ -40,6 +40,9 @@ testem.log
 /typings
 yarn.lock
 *.orig
+*.zip
+*.tar.gz
+*.log
 
 # System Files
 .DS_Store
