@@ -1303,6 +1303,7 @@
         "title": "Your credentials",
         "email": "Email address (mandatory)",
         "password": "Password (mandatory)",
+        "password-allowed-specials": "Allowed special characters: ! @ # $ % ^ & * ( ) - _ = + . , ? (do not use /, \\, spaces, quotes or other symbols).",
         "identifier": "Identifier (nickname)"
       },
       "information": {
@@ -1345,7 +1346,7 @@
       "submit": "Submit",
       "errors": {
         "email-invalid": "Please enter valid email",
-        "password-invalid": "The password must have at least 10 characters, one uppercase letter, one lowercase letter, one number and one symbol",
+        "password-invalid": "The password must be 10 to 128 characters long, include uppercase, lowercase, a number and at least one allowed special character (! @ # $ % ^ & * ( ) - _ = + . , ?), without /, \\, spaces or other symbols.",
         "firstName-invalid": "Please enter your first name",
         "lastName-invalid": "Please enter your last name",
         "role-invalid": "Please enter a role",
@@ -1356,7 +1357,7 @@
         "captcha-invalid": "Please enter valid answer to captcha",
         "enum.user-creation-error-message": {
           "user-already-exists": "Account already exists with this email",
-          "password-policy-not-met": "Password is not authorized or has already been used",
+          "password-policy-not-met": "The password does not meet the security policy, contains disallowed characters (only ! @ # $ % ^ & * ( ) - _ = + . , ? are accepted) or was recently used.",
           "unknown-error": "Unknown error during creation"
         },
         "network-error": "Client-side or network error",
@@ -1372,7 +1373,7 @@
           "tip2": "At least one uppercase",
           "tip3": "At least one numeric",
           "tip4": "Minimum 10 characters",
-          "tip5": "At least one symbol (e.g. ! @ # $ %)"
+          "tip5": "At least one allowed special character: ! @ # $ % ^ & * ( ) - _ = + . , ?"
         }
       },
       "modal": {
@@ -2175,7 +2176,7 @@
     "error.api.pro-user-keycloak-account-not-found": "This user’s login account does not exist in Keycloak. It must be created again so the user can sign in.",
     "error.api.pro-user-email-already-used": "A login account with that email address already exists.",
     "success.api.password-updated": "Password was updated",
-    "error.api.password-updated": "Password was not updated (must be different from the last 3 used)",
+    "error.api.password-updated": "Password was not updated (use only allowed special characters ! @ # $ % ^ & * ( ) - _ = + . , ? and a password different from the last 5 used)",
     "success.api.account-updated": "Account was updated",
     "error.api.account-updated": "Account was not updated",
     "error.api.account-saved": "The account was not saved",

@@ -1,7 +1,7 @@
 import {Component, Input, OnDestroy} from '@angular/core';
 import {Subscription} from 'rxjs';
 import {UntypedFormBuilder} from '@angular/forms';
-import {passwordPolicyValidators} from '@app/auth/password-policy';
+import {PASSWORD_PATTERN, passwordPolicyValidators} from '@app/auth/password-policy';
 import {UsersApi} from '@app/api/users.api';
 import {AlertMessageService} from '@app/core/alert-message.service';
 
@@ -12,6 +12,7 @@ import {AlertMessageService} from '@app/core/alert-message.service';
 })
 export class ResetPasswordComponent implements OnDestroy {
   @Input() userId: string;
+  readonly passwordStrongRegex = PASSWORD_PATTERN.source;
   sub = new Subscription();
   form = this.formBuilder.group({
     password: ['', passwordPolicyValidators]

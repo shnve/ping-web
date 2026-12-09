@@ -40,6 +40,16 @@ describe('ResetPasswordComponent', () => {
     fixture.detectChanges();
   });
 
+  it('should reject password containing "/"', () => {
+    component.form.get('password').setValue('Abcdefgh1/');
+    expect(component.form.get('password').valid).toBeFalse();
+  });
+
+  it('should accept a valid password', () => {
+    component.form.get('password').setValue('Abcdefgh1!');
+    expect(component.form.get('password').valid).toBeTrue();
+  });
+
   it('should reset password', async () => {
     expect(component).toBeTruthy();
     const resetForm: HTMLElement = fixture.nativeElement;

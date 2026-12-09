@@ -12,7 +12,7 @@ import { environment } from '../../../../../environments/environment';
 import { UsersApi } from '../../../../api/users.api';
 import { checkFilledInputFields } from '../../../shared/validators/phone-numbers-required.validator';
 import { CaptchaComponent } from './captcha/captcha.component';
-import { passwordPolicyValidators } from '@app/auth/password-policy';
+import { PASSWORD_PATTERN, passwordPolicyValidators } from '@app/auth/password-policy';
 
 
 @Component({
@@ -23,6 +23,7 @@ import { passwordPolicyValidators } from '@app/auth/password-policy';
 export class AccountCreationComponent implements OnInit, OnDestroy {
 
   protected readonly baseStaticPath = '/static';
+  readonly passwordStrongRegex = PASSWORD_PATTERN.source;
 
   private scavenger = new Scavenger(this);
 

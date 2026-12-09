@@ -1303,6 +1303,7 @@
         "title": "Tus credenciales",
         "email": "Dirección de correo electrónico (obligatorio)",
         "password": "Contraseña (obligatorio)",
+        "password-allowed-specials": "Caracteres especiales permitidos: ! @ # $ % ^ & * ( ) - _ = + . , ? (no use /, \\, espacios, comillas ni otros símbolos).",
         "identifier": "Identificador (apodo)"
       },
       "information": {
@@ -1345,7 +1346,7 @@
       "submit": "Enviar",
       "errors": {
         "email-invalid": "Por favor, introduce un correo electrónico válido",
-        "password-invalid": "La contraseña debe tener al menos 10 caracteres, una mayúscula, una minúscula, un número y un símbolo",
+        "password-invalid": "La contraseña debe tener entre 10 y 128 caracteres, incluir mayúscula, minúscula, número y al menos un carácter especial permitido (! @ # $ % ^ & * ( ) - _ = + . , ?), sin /, \\, espacios ni otros símbolos.",
         "firstName-invalid": "Por favor, introduce tu nombre",
         "lastName-invalid": "Por favor, introduce tu apellido",
         "role-invalid": "Por favor, introduce un rol",
@@ -1356,7 +1357,7 @@
         "captcha-invalid": "Por favor, introduce una respuesta válida para el captcha",
         "enum.user-creation-error-message": {
           "user-already-exists": "Ya existe una cuenta con este correo",
-          "password-policy-not-met": "La contraseña no está autorizada o ya ha sido utilizada",
+          "password-policy-not-met": "La contraseña no cumple la política de seguridad, contiene caracteres no permitidos (solo se aceptan ! @ # $ % ^ & * ( ) - _ = + . , ?) o ya fue utilizada recientemente.",
           "unknown-error": "Error desconocido durante la creación"
         },
         "network-error": "Error del lado del cliente o de la red",
@@ -1372,7 +1373,7 @@
           "tip2": "Al menos una mayúscula",
           "tip3": "Al menos un número",
           "tip4": "Mínimo 10 caracteres",
-          "tip5": "Al menos un símbolo (ej. ! @ # $ %)"
+          "tip5": "Al menos un carácter especial permitido: ! @ # $ % ^ & * ( ) - _ = + . , ?"
         }
       },
       "modal": {
@@ -2184,7 +2185,7 @@
     "error.api.pro-user-keycloak-account-not-found": "La cuenta de acceso de este usuario no existe en Keycloak. Debe volver a crearse para que pueda iniciar sesión.",
     "error.api.pro-user-email-already-used": "Ya existe una cuenta de acceso con ese correo electrónico.",
     "success.api.password-updated": "La contraseña ha sido actualizada",
-    "error.api.password-updated": "La contraseña no fue actualizada (debe ser diferente de las 3 últimas utilizadas)",
+    "error.api.password-updated": "La contraseña no fue actualizada (use solo los caracteres especiales permitidos ! @ # $ % ^ & * ( ) - _ = + . , ? y una clave distinta de las 5 últimas utilizadas)",
     "success.api.account-updated": "La cuenta ha sido actualizada",
     "error.api.account-updated": "La cuenta no fue actualizada",
     "error.api.account-saved": "La cuenta no fue guardada",

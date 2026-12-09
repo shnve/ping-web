@@ -26,7 +26,8 @@
             [promptLabel]="'account.creation.p-password-component.prompt-label' | translate"
             [weakLabel]="'account.creation.p-password-component.weak-label' | translate"
             [mediumLabel]="'account.creation.p-password-component.medium-label' | translate"
-            [strongLabel]="'account.creation.p-password-component.strong-label' | translate" [toggleMask]="true"
+            [strongLabel]="'account.creation.p-password-component.strong-label' | translate"
+            [strongRegex]="passwordStrongRegex" [toggleMask]="true"
             [feedback]="true" id="password" (keypress)="onKeypressEvent($event)" required ngDefaultControl>
             <ng-template pTemplate="footer">
               <hr />
@@ -39,6 +40,7 @@
               </ul>
             </ng-template>
           </p-password>
+          <small class="pisac-field__hint" translate>account.creation.credentials.password-allowed-specials</small>
           <small *ngIf="password.invalid && (password.dirty || password.touched)" class="p-error"
             translate>account.creation.errors.password-invalid</small>
           <small *ngIf="passwordCreationError && !password.invalid" class="p-error">{{ passwordCreationError | translate }}</small>
