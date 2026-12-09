@@ -40,6 +40,23 @@ const OPTIMAL_SCALE_BY_BAND: Record<number, number> = {
   2: 600000
 };
 
+/**
+ * PISAC (hotfix v1.0.3): fraccion maxima admisible de pixeles sin datos (transparentes) en la imagen de una banda.
+ * Los rectangulos de cobertura de band-extents incluyen margenes sin datos de los COG (collar), por lo que el
+ * recuadro puede caer "dentro" de la carta y aun asi salir medio vacio; si se supera, se prueba la banda inferior.
+ */
+export const PDF_MAX_EMPTY_RATIO = 0.03;
+const EMPTY_PIXEL_ALPHA = 10;
+const EMPTY_SAMPLE_STEP_PX = 4;
+
+/** Imagen WMS de una sola banda junto con el encuadre y la banda con los que se obtuvo. */
+export interface PdfBandImage {
+  image: HTMLImageElement;
+  bbox3857: Extent;
+  band: number;
+  emptyRatio: number;
+}
+
 const BAND_EXTENTS_TIMEOUT_MS = 3500;
 const WMS_GETMAP_TIMEOUT_MS = 4000;
 
@@ -149,7 +166,8 @@ export class NauticalCartographyService {
     widthPx: number,
     heightPx: number,
     dpi: number,
-    extents: BandExtentTuple[]
+    extents: BandExtentTuple[],
+    maxBand = 6
   ): PdfBandFrame {
     const [minX, minY, maxX, maxY] = rawExtent3857;
     const [minLon, minLat] = toLonLat([minX, minY], 'EPSG:3857');
@@ -190,7 +208,7 @@ export class NauticalCartographyService {
 
     let bestPartial: { band: number; bbox3857: Extent; geomCov: number; frameCov: number } | null = null;
 
-    for (let band = 6; band >= 2; band--) {
+    for (let band = Math.min(6, maxBand); band >= 2; band--) {
       const allBandGranules = granulesByBand.get(band);
       if (!allBandGranules?.length) {
         continue;
@@ -451,6 +469,96 @@ export class NauticalCartographyService {
       return this.requestSingleWmsGetMap(wmsBaseUrl, fallbackLayer, bbox3857, widthPx, heightPx, dpi);
     }
     return null;
+  }
+
+  /**
+   * PISAC (hotfix v1.0.3): obtiene la imagen de UNA sola banda para el PDF verificando que realmente traiga datos.
+   * Parte de la banda mas detallada que resuelve {@link resolveSingleBandPdfFrame}; si la imagen trae mas de
+   * {@link PDF_MAX_EMPTY_RATIO} de pixeles transparentes (margen sin datos de la carta), recalcula el encuadre con la
+   * banda inferior siguiente. Si ninguna queda bajo el umbral, devuelve la de menor vacio. Devuelve null si no hay
+   * indice de cobertura o ninguna banda respondio (el llamador usa entonces {@link fetchAtomicWmsImage}).
+   */
+  public async fetchBestSingleBandPdfImage(
+    rawExtent3857: Extent,
+    widthPx: number,
+    heightPx: number,
+    dpi: number,
+    extents: BandExtentTuple[]
+  ): Promise<PdfBandImage | null> {
+    if (!extents?.length) {
+      return null;
+    }
+    const wmsBaseUrl = this.resolveWmsUrl();
+    const workspace = this.resolveWorkspace();
+    let best: PdfBandImage | null = null;
+    let maxBand = 6;
+
+    while (maxBand >= 2) {
+      const frame = this.resolveSingleBandPdfFrame(rawExtent3857, widthPx, heightPx, dpi, extents, maxBand);
+      if (!frame.band || frame.band > maxBand) {
+        break;
+      }
+      const image = await this.requestSingleWmsGetMap(
+        wmsBaseUrl,
+        `${workspace}:banda${frame.band}`,
+        frame.bbox3857,
+        widthPx,
+        heightPx,
+        dpi,
+        'raster'
+      );
+      if (image) {
+        const emptyRatio = this.measureEmptyRatio(image, widthPx, heightPx);
+        const candidate: PdfBandImage = { image, bbox3857: frame.bbox3857, band: frame.band, emptyRatio };
+        if (emptyRatio <= PDF_MAX_EMPTY_RATIO) {
+          return candidate;
+        }
+        if (!best || emptyRatio < best.emptyRatio) {
+          best = candidate;
+        }
+      }
+      maxBand = frame.band - 1;
+    }
+    return best;
+  }
+
+  /**
+   * Fraccion de pixeles sin datos (alfa < 10) muestreando cada 4 px. Si el lienzo no puede leerse (p. ej. taint por
+   * CORS) devuelve 0 para conservar el comportamiento anterior en lugar de descartar la imagen.
+   */
+  public measureEmptyRatio(image: CanvasImageSource, widthPx: number, heightPx: number): number {
+    if (typeof document === 'undefined' || widthPx <= 0 || heightPx <= 0) {
+      return 0;
+    }
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = widthPx;
+      canvas.height = heightPx;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true } as CanvasRenderingContext2DSettings);
+      if (!ctx) {
+        return 0;
+      }
+      ctx.drawImage(image, 0, 0, widthPx, heightPx);
+      const data = ctx.getImageData(0, 0, widthPx, heightPx).data;
+      let empty = 0;
+      let total = 0;
+      for (let y = 0; y < heightPx; y += EMPTY_SAMPLE_STEP_PX) {
+        for (let x = 0; x < widthPx; x += EMPTY_SAMPLE_STEP_PX) {
+          total++;
+          if (data[(y * widthPx + x) * 4 + 3] < EMPTY_PIXEL_ALPHA) {
+            empty++;
+          }
+        }
+      }
+      return total ? empty / total : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  private resolveWorkspace(): string {
+    const pdfLayer = (environment.carto as any)?.pdfLayerId || 'pisac_shn:cartografia_ve_pdf';
+    return pdfLayer.includes(':') ? pdfLayer.split(':')[0] : 'pisac_shn';
   }
 
   private resolveWmsUrl(): string {

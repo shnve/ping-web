@@ -329,7 +329,10 @@ export class ExportPdfService {
     }
 
     const bandExtents = await this.cartographyHelper.getBandExtents();
-    const { band: selectedBand, bbox3857 } = this.cartographyHelper.resolveSingleBandPdfFrame(
+
+    // PISAC (hotfix v1.0.3): se valida que la imagen de la banda traiga datos; si cae en el margen sin datos de la
+    // carta (rectangulo de band-extents mas grande que la carta real), se desciende a la banda inferior.
+    const bandImage = await this.cartographyHelper.fetchBestSingleBandPdfImage(
       rawExtent3857,
       PDF_MAP_WMS_WIDTH,
       PDF_MAP_WMS_HEIGHT,
@@ -337,16 +340,30 @@ export class ExportPdfService {
       bandExtents
     );
 
-    const [wmsImage, vectorCanvas] = await Promise.all([
-      this.cartographyHelper.fetchAtomicWmsImage(
+    let wmsImage: HTMLImageElement | null = bandImage?.image ?? null;
+    let bbox3857: Extent;
+    if (bandImage) {
+      bbox3857 = bandImage.bbox3857;
+    } else {
+      const frame = this.cartographyHelper.resolveSingleBandPdfFrame(
+        rawExtent3857,
+        PDF_MAP_WMS_WIDTH,
+        PDF_MAP_WMS_HEIGHT,
+        PDF_MAP_WMS_DPI,
+        bandExtents
+      );
+      bbox3857 = frame.bbox3857;
+      // Las bandas individuales ya se intentaron (o no hay indice): ir directo al grupo cartografia_ve_pdf
+      wmsImage = await this.cartographyHelper.fetchAtomicWmsImage(
         bbox3857,
         PDF_MAP_WMS_WIDTH,
         PDF_MAP_WMS_HEIGHT,
         PDF_MAP_WMS_DPI,
-        selectedBand
-      ),
-      this.renderVectorOverlayCanvas(clonedFeatures, bbox3857)
-    ]);
+        null
+      );
+    }
+
+    const vectorCanvas = wmsImage ? await this.renderVectorOverlayCanvas(clonedFeatures, bbox3857) : null;
 
     if (!wmsImage) {
       return '';

@@ -83,4 +83,78 @@ describe('NauticalCartographyService', () => {
 
     expect(frame.band).toBe(3);
   });
+
+  describe('hotfix v1.0.3: margen sin datos de la carta (ADVERTENCIA LOCAL VE 16/26)', () => {
+    // Datos reales de produccion: Muelle Mike (Puerto Cabello) cae a ~200 m del borde sur del rectangulo de la carta
+    // de Banda 6, pero la carta real termina antes; la imagen de Banda 6 sale ~50 % vacia.
+    const prodExtents: BandExtentTuple[] = [
+      [6, -68.01131, 10.48282, -67.96827, 10.51838],
+      [5, -68.01131, 10.48282, -67.96827, 10.51838],
+      [5, -68.05682, 10.47022, -68.02109, 10.50315],
+      [4, -68.16897, 10.41309, -67.72890, 10.75603],
+      [2, -76.10823, 4.89711, -54.87642, 21.1625]
+    ];
+    const muelleMike = fromLonLat([-68.00202, 10.48461], 'EPSG:3857');
+    const raw = [muelleMike[0], muelleMike[1], muelleMike[0], muelleMike[1]];
+    const fakeImage = (band: number) => ({ band } as unknown as HTMLImageElement);
+
+    it('limits the band search with maxBand', () => {
+      expect(service.resolveSingleBandPdfFrame(raw, 920, 600, 181, prodExtents).band).toBe(6);
+      expect(service.resolveSingleBandPdfFrame(raw, 920, 600, 181, prodExtents, 5).band).toBe(5);
+      expect(service.resolveSingleBandPdfFrame(raw, 920, 600, 181, prodExtents, 4).band).toBe(4);
+    });
+
+    it('steps down to band 5 when band 6 image is mostly empty', async () => {
+      const requested: string[] = [];
+      spyOn<any>(service, 'requestSingleWmsGetMap').and.callFake((_url: string, layer: string) => {
+        requested.push(layer);
+        return Promise.resolve(fakeImage(Number(layer.slice(-1))));
+      });
+      spyOn(service, 'measureEmptyRatio').and.callFake((img: any) => (img.band === 6 ? 0.507 : 0));
+
+      const result = await service.fetchBestSingleBandPdfImage(raw, 920, 600, 181, prodExtents);
+
+      expect(requested).toEqual(['pisac_shn:banda6', 'pisac_shn:banda5']);
+      expect(result?.band).toBe(5);
+      expect(result?.bbox3857).toEqual(service.resolveSingleBandPdfFrame(raw, 920, 600, 181, prodExtents, 5).bbox3857);
+    });
+
+    it('keeps the most detailed band when its image is complete', async () => {
+      spyOn<any>(service, 'requestSingleWmsGetMap').and.callFake((_u: string, layer: string) =>
+        Promise.resolve(fakeImage(Number(layer.slice(-1)))));
+      spyOn(service, 'measureEmptyRatio').and.returnValue(0.01);
+
+      const result = await service.fetchBestSingleBandPdfImage(raw, 920, 600, 181, prodExtents);
+
+      expect(result?.band).toBe(6);
+    });
+
+    it('returns the least empty band when no band meets the threshold', async () => {
+      const ratios: Record<number, number> = { 6: 0.5, 5: 0.2, 4: 0.1, 2: 0.3 };
+      spyOn<any>(service, 'requestSingleWmsGetMap').and.callFake((_u: string, layer: string) =>
+        Promise.resolve(fakeImage(Number(layer.slice(-1)))));
+      spyOn(service, 'measureEmptyRatio').and.callFake((img: any) => ratios[img.band]);
+
+      const result = await service.fetchBestSingleBandPdfImage(raw, 920, 600, 181, prodExtents);
+
+      expect(result?.band).toBe(4);
+      expect(result?.emptyRatio).toBe(0.1);
+    });
+
+    it('returns null without coverage index or when every band request fails', async () => {
+      expect(await service.fetchBestSingleBandPdfImage(raw, 920, 600, 181, [])).toBeNull();
+      spyOn<any>(service, 'requestSingleWmsGetMap').and.returnValue(Promise.resolve(null));
+      expect(await service.fetchBestSingleBandPdfImage(raw, 920, 600, 181, prodExtents)).toBeNull();
+    });
+
+    it('measures the transparent fraction of an image', () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 40;
+      canvas.height = 40;
+      const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+      ctx.fillStyle = '#336699';
+      ctx.fillRect(0, 0, 40, 20); // mitad superior con datos, mitad inferior transparente
+      expect(service.measureEmptyRatio(canvas, 40, 40)).toBeCloseTo(0.5, 2);
+    });
+  });
 });
