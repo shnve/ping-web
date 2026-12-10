@@ -36,7 +36,7 @@ export class LocalBasemapService {
     'places_subplace'
   ]);
   private static readonly ATTRIBUTION_HTML =
-    '© SHN-OCHINA Venezuela · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · <a href="https://protomaps.com" target="_blank" rel="noopener noreferrer">Protomaps</a>';
+    '© SHOMAR-OCHINA Venezuela · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · <a href="https://protomaps.com" target="_blank" rel="noopener noreferrer">Protomaps</a>';
 
   // Paleta base clara con agua ligeramente oscurecida y etiquetas legibles de alto contraste
   private static readonly FLAVOR = {
