@@ -57,6 +57,7 @@ export class AuthService {
 
   private refreshTimeout: any;
   private restorePromise: Promise<void> | null = null;
+  private inFlightRefresh: Promise<void> | null = null;
 
   constructor(private readonly privilegesService: PrivilegesService,
     private readonly httpClient: HttpClient,
@@ -378,7 +379,7 @@ export class AuthService {
     try {
       await this.refreshAccessToken().toPromise();
     } catch {
-      // se devuelve el token actual; el servidor responde 401 si ya no sirve
+      // fallo definitivo: runRefresh ya cerro la sesion (una sola vez); si fue transitorio se devuelve el token actual
     }
     return this.tokenStore.accessToken;
   }
@@ -545,7 +546,10 @@ export class AuthService {
       this.refreshAccessToken().subscribe({
         error: err => {
           console.error('No se pudo renovar la sesion', err?.status ?? '');
-          this.logout('expired');
+          // PISAC: si el fallo definitivo ya cerro la sesion (runRefresh) no se vuelve a cerrar
+          if (this.isConnected) {
+            this.logout('expired');
+          }
         }
       });
     }, diff);
@@ -562,8 +566,29 @@ export class AuthService {
    * unica cadena: se renueva por turnos (Web Locks API) y el resultado se difunde por BroadcastChannel (spec-003 3.6).
    */
   public refreshAccessToken(): Observable<void> {
-    const tokenBefore = this.getToken();
-    return from(this.withRefreshLock(() => this.doRefresh(tokenBefore)));
+    return from(this.runRefresh());
+  }
+
+  /**
+   * PISAC (auditoria spec-003 M-2): las renovaciones concurrentes de esta pestana comparten una sola promesa en curso,
+   * de modo que N llamadores (interceptor, SSE, temporizador) producen un unico intento y, ante un fallo definitivo
+   * (`invalid_grant` sin recuperacion por pestanas hermanas ni `prompt=none`), un unico `logout('expired')`.
+   */
+  private runRefresh(): Promise<void> {
+    if (!this.inFlightRefresh) {
+      const tokenBefore = this.getToken();
+      this.inFlightRefresh = this.withRefreshLock(() => this.doRefresh(tokenBefore))
+        .catch(error => {
+          if (error?.error?.error === 'invalid_grant' && this.isConnected) {
+            this.logout('expired');
+          }
+          throw error;
+        })
+        .finally(() => {
+          this.inFlightRefresh = null;
+        });
+    }
+    return this.inFlightRefresh;
   }
 
   private withRefreshLock<T>(task: () => Promise<T>): Promise<T> {

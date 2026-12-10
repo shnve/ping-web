@@ -57,6 +57,9 @@ export class RedirectAfterAuthenticationComponent implements OnInit, OnDestroy {
           const state = this.handshake.take(stateKey);
           const stateFromUrl = url.queryParams.state;
           if (!state || stateFromUrl !== state) {
+            // PISAC: no dejar restos del handshake en sessionStorage
+            this.handshake.discard(pkceVerifierKey);
+            this.handshake.discard(nonceKey);
             return throwError(() => new Error('OpenId state parameter invalid value'));
           }
 
@@ -99,6 +102,8 @@ export class RedirectAfterAuthenticationComponent implements OnInit, OnDestroy {
         },
         err => {
           console.error(err);
+          // PISAC: no dejar tokens en memoria si el inicio de sesion no se completo
+          this.tokenStore.clear();
           this.submitting = false;
         }
       );

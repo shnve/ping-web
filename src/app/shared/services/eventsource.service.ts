@@ -70,7 +70,14 @@ export class EventSourceService {
           return;
         }
         headers['Authorization'] = `Bearer ${token}`;
-        eventSource = this.newEventSource(path, headers);
+        try {
+          eventSource = this.newEventSource(path, headers);
+        } catch (e) {
+          // PISAC: fallo al instanciar el polyfill; se reintenta con backoff en lugar de dejar el canal muerto
+          eventSource = null;
+          scheduleReconnect();
+          return;
+        }
         eventSource.onopen = () => { attempt = 0; };
         eventSource.onmessage = event => {
           if (event.data === 'heartbeat') {

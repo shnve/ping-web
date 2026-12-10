@@ -142,6 +142,23 @@ describe('EventSourceService', () => {
     expect(FakeEventSource.instances.length).toBe(4);
   });
 
+  it('si la instanciacion del polyfill lanza, reintenta con backoff sin propagar el error (L-3)', async () => {
+    const spy = service.newEventSource as jasmine.Spy;
+    spy.and.throwError('boom');
+    let errored = false;
+    service.newObservable('secured-api/events').subscribe({ error: () => errored = true });
+    await settle();
+    expect(spy).toHaveBeenCalledTimes(1);
+
+    spy.and.callFake(((path: string, headers: Record<string, string>) =>
+      new FakeEventSource(path, headers) as unknown as EventSource) as any);
+    jasmine.clock().tick(1000);
+    await settle();
+
+    expect(FakeEventSource.instances.length).toBe(1);
+    expect(errored).toBeFalse();
+  });
+
   it('cierra la conexion y completa el flujo al cerrar sesion', async () => {
     let completed = false;
     service.newObservable('secured-api/events').subscribe({ complete: () => completed = true });

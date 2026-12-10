@@ -365,9 +365,9 @@ export const environment = {
     // PISAC (spec-003): recuperacion silenciosa de la sesion SSO (prompt=none en iframe oculto del mismo origen)
     urlSilentLogin: '{{root_url}}/realms/{{realm}}/protocol/openid-connect/auth?client_id=ping-web&response_type=code&response_mode=query&scope=openid&prompt=none&state={{state}}&nonce={{nonce}}&redirect_uri={{redirect_uri}}&code_challenge={{code_challenge}}&code_challenge_method=S256',
     silentRedirectPath: '/assets/auth/silent-check-sso.html',
-    silentSsoTimeoutMs: 4000,
+    silentSsoTimeoutMs: 3000,
     siblingTabWaitMs: 200,
-    sessionRestoreTimeoutMs: 4500,
+    sessionRestoreTimeoutMs: 6000,
     publicRealm: 'ping-public',
     proRealm: 'ping-pro',
     clientId: 'ping-web',

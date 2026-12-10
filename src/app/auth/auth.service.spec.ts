@@ -346,6 +346,25 @@ describe('AuthService', () => {
       await expectAsync(done).toBeRejected();
     });
 
+    it('N peticiones concurrentes con refresh fallido: un solo intento y un solo logout (M-2)', async () => {
+      create();
+      service.establishSession(tokens({ expiresInSeconds: 10 }), USER);
+      silent.attempt.and.resolveTo({ status: 'no-session' });
+      const logoutSpy = spyOn(service, 'logout').and.callThrough();
+
+      const callers = [1, 2, 3, 4, 5].map(() => service.getValidAccessToken());
+      (await nextTokenRequest()).flush({ error: 'invalid_grant' }, { status: 400, statusText: 'Bad Request' });
+      await Promise.all(callers);
+
+      httpMock.expectNone(req => req.url.includes('/protocol/openid-connect/token'));
+      expect(silent.attempt).toHaveBeenCalledTimes(1);
+      expect(logoutSpy).toHaveBeenCalledTimes(1);
+      expect(logoutSpy).toHaveBeenCalledWith('expired');
+      expect(service.getToken()).toBeNull();
+      // tras el cierre de sesion, nuevos llamadores no reintentan
+      expect(await service.getValidAccessToken()).toBeNull();
+    });
+
     it('al recibir TOKENS_UPDATED con exp mayor actualiza la memoria y notifica', () => {
       create();
       service.establishSession(tokens({ expiresInSeconds: 60 }), USER);

@@ -31,6 +31,7 @@ export abstract class AbstractAttachmentsComponent implements AfterViewInit, OnD
   @ViewChild('flow') flow: FlowDirective;
 
   autoUploadSubscription: Subscription;
+  private baseFlowHeaders: (...args: any[]) => Record<string, string>;
   flowAttributes = { accept: this.fileTypes };
   uploading: boolean;
   files: Array<CreationAttachment> = [];
@@ -53,7 +54,16 @@ export abstract class AbstractAttachmentsComponent implements AfterViewInit, OnD
       next: event => {
         this.uploadError.emit(false);
         // PISAC (spec-003): Flow.js admite una funcion; asi cada fragmento usa el token vigente en memoria
-        this.flow.flowJs.opts.headers = () => ({ Authorization: 'Bearer ' + this.authService.getToken() });
+        // PISAC: se conservan las cabeceras previas de la configuracion de Flow.js (se captura la base una sola vez)
+        if (!this.baseFlowHeaders) {
+          const current = this.flow.flowJs.opts.headers;
+          this.baseFlowHeaders = typeof current === 'function' ? current : () => ({ ...(current as Record<string, string>) });
+        }
+        const baseHeaders = this.baseFlowHeaders;
+        this.flow.flowJs.opts.headers = (...args: any[]) => ({
+          ...(baseHeaders as any)(...args),
+          Authorization: 'Bearer ' + this.authService.getToken()
+        });
 
         if (event.type === 'filesSubmitted') {
           const uploadedFile: FlowFile = event.event[0] as FlowFile;
