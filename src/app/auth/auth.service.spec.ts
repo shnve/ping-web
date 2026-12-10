@@ -4,10 +4,11 @@ import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { UsersApi } from '@app/api/users.api';
 import { MaritimeServiceType } from '@app/models/maritime-service.model';
-import { ServiceRole } from '@app/models/pro-user.model';
+import { ProUserRole, ServiceRole } from '@app/models/pro-user.model';
 import { AuthenticatedUser } from '@app/models/public-user.model';
 import { PermissionsProvider } from '@app/privileges/permissions-provider';
 import { SessionState } from '@app/states/session.state';
+import { SCOPE } from '@app/types/scope';
 import { MockProvider } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AUTH_CHANNEL_FACTORY, AuthChannelService, HAS_SESSION_KEY, SESSION_REALM_KEY, SessionPayload } from './auth-channel.service';
@@ -528,6 +529,54 @@ describe('AuthService', () => {
       expect(res).toBeFalse();
 
       done();
+    });
+
+    it('evalua hasAccess en suscriptores de connected$ tras cargar permissions.json despues de instanciar AuthService', async () => {
+      // beforeEach ya instancio AuthService (y PrivilegesService) antes de PermissionsProvider.load(), igual que APP_INITIALIZER
+      const permissionsProvider = TestBed.inject(PermissionsProvider);
+      const loadPromise = permissionsProvider.load();
+      httpMock.expectOne('assets/permissions.json').flush({
+        permissions: [{
+          scope: SCOPE.WARNING,
+          access: { FUNCTIONAL_ADMIN: false, SERVICE_USER: true },
+          actions: [{ mgmtRule: 'DPC_07', label: 'creation', access: { FUNCTIONAL_ADMIN: false, SERVICE_USER: true } }]
+        }]
+      });
+      await loadPromise;
+
+      const observedAccess: boolean[] = [];
+      const sub = service.getConnected$().subscribe(connected => {
+        if (connected) {
+          observedAccess.push(service.hasAccess(SCOPE.WARNING));
+        }
+      });
+
+      const functionalAdmin: AuthenticatedUser = {
+        ...USER,
+        role: ProUserRole.FUNCTIONAL_ADMIN,
+        noticeProducer: false
+      };
+      expect(() => service.establishSession(tokens({ realm: 'ping-pro' }), functionalAdmin)).not.toThrow();
+      expect(observedAccess).toEqual([false]);
+
+      const serviceOperator: AuthenticatedUser = {
+        ...USER,
+        role: ProUserRole.SERVICE_USER,
+        noticeProducer: true,
+        serviceRoles: [{
+          serviceRole: ServiceRole.SERVICE_OPERATOR,
+          serviceId: 'shn',
+          type: MaritimeServiceType.NAVAREA_COORDINATOR,
+          surveyOwner: false,
+          shomService: true,
+          folderManager: false
+        }]
+      };
+      service.establishSession(tokens({ realm: 'ping-pro' }), serviceOperator);
+      expect(service.hasAccess(SCOPE.WARNING)).toBeTrue();
+      expect(service.hasAccess(SCOPE.WARNING, 'creation')).toBeTrue();
+
+      sub.unsubscribe();
     });
   });
 });
