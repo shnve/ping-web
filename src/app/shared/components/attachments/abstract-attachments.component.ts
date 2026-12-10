@@ -52,7 +52,8 @@ export abstract class AbstractAttachmentsComponent implements AfterViewInit, OnD
     this.autoUploadSubscription = this.flow?.events$.subscribe({
       next: event => {
         this.uploadError.emit(false);
-        this.flow.flowJs.opts.headers = { ...this.flow.flowJs.opts.headers, Authorization: 'Bearer ' + this.authService.getNonExpiredToken() };
+        // PISAC (spec-003): Flow.js admite una funcion; asi cada fragmento usa el token vigente en memoria
+        this.flow.flowJs.opts.headers = () => ({ Authorization: 'Bearer ' + this.authService.getToken() });
 
         if (event.type === 'filesSubmitted') {
           const uploadedFile: FlowFile = event.event[0] as FlowFile;

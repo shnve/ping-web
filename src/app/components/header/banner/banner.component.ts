@@ -15,7 +15,7 @@ import { Scavenger } from '@wishtack/rx-scavenger';
 import { ConfirmationService } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { Subscription } from 'rxjs';
-import { filter, tap } from 'rxjs/operators';
+import { distinctUntilChanged, filter, tap } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../auth/auth.service';
 import { AuthenticatedUser } from '../../../models/public-user.model';
@@ -87,6 +87,8 @@ export class BannerComponent implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.authService.getConnected$()
         .pipe(
+          // PISAC (spec-003): una sola conexion SSE por transicion a conectado
+          distinctUntilChanged(),
           filter(() => this.authService.isConnected),
           tap(() => this.getNotifications()),
           tap(() => this.checkIfCanManageFolder())

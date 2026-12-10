@@ -122,7 +122,8 @@
               "buildTarget": "ping-web:build:production"
             },
             "local": {
-              "buildTarget": "ping-web:build:local"
+              "buildTarget": "ping-web:build:local",
+              "proxyConfig": "proxy.conf.json"
             },
             "iaas": {
               "buildTarget": "ping-web:build:iaas"

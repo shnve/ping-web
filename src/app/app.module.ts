@@ -36,6 +36,8 @@ import { AlertMessageService } from '@app/core/alert-message.service';
 import { CustomTitleStrategy } from '@app/custom-title-strategy';
 import { ApiInterceptor } from '@app/interceptors/api.interceptor';
 import { PluckPipe } from '@app/pipes/pluck.pipe';
+import { authRestoreFactory } from '@app/auth/auth-restore.initializer';
+import { AuthService } from '@app/auth/auth.service';
 import { PermissionsProvider } from '@app/privileges/permissions-provider';
 import { NgxCaptchaModule } from '@binssoft/ngx-captcha';
 import { environment } from '@env/environment';
@@ -176,6 +178,7 @@ import { SubscriptionDeleteFromLinkComponent } from '@app/subscription/component
         { provide: HTTP_INTERCEPTORS, useClass: ApiSanitizerInterceptor, multi: true },
         { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
         { provide: APP_INITIALIZER, useFactory: permissionsProviderFactory, deps: [PermissionsProvider], multi: true },
+    { provide: APP_INITIALIZER, useFactory: authRestoreFactory, deps: [AuthService], multi: true },
         { provide: TitleStrategy, useClass: CustomTitleStrategy },
         InfosourceFormatInformationPipe,
         GeoregulationFormatNumberPipe,

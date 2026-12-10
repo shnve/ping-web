@@ -2,14 +2,15 @@ import { Component, OnDestroy, OnInit, SecurityContext } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UsersApi } from '@app/api/users.api';
-import { AuthService, nonceKey, pkceVerifierKey } from '@app/auth/auth.service';
+import { AuthService } from '@app/auth/auth.service';
+import { AuthTokens, AuthTokenStore } from '@app/auth/auth-token.store';
+import { nonceKey, OidcHandshakeStore, pkceVerifierKey, stateKey } from '@app/auth/oidc-handshake.store';
 import { AuthenticatedUser } from '@app/models/public-user.model';
 import { ProfileMode } from '@app/types/profile';
 import { environment } from '@env/environment';
 import { Scavenger } from '@wishtack/rx-scavenger';
 import { throwError } from 'rxjs';
 import { flatMap, take } from 'rxjs/operators';
-import { stateKey } from '../../../auth/auth.service';
 
 @Component({
   selector: 'app-redirect-after-authentication',
@@ -17,7 +18,8 @@ import { stateKey } from '../../../auth/auth.service';
   styleUrls: ['./redirect-after-authentication.component.scss']
 })
 export class RedirectAfterAuthenticationComponent implements OnInit, OnDestroy {
-  token: string;
+  private tokens: AuthTokens;
+  private nonce: string;
   redirectTo: string;
   submitting = true;
 
@@ -28,6 +30,8 @@ export class RedirectAfterAuthenticationComponent implements OnInit, OnDestroy {
     private readonly router: Router,
     private readonly usersApi: UsersApi,
     private readonly authService: AuthService,
+    private readonly handshake: OidcHandshakeStore,
+    private readonly tokenStore: AuthTokenStore,
     private sanitizer: DomSanitizer) { }
 
   ngOnInit(): void {
@@ -49,10 +53,9 @@ export class RedirectAfterAuthenticationComponent implements OnInit, OnDestroy {
           const rawTo = (this.sanitizer.sanitize(SecurityContext.URL, url.queryParams.to) ?? '/').trim();
           const isSafeInternalRoute = rawTo.length > 0 && !/^(?:[a-zA-Z][a-zA-Z\d+\-.]*:|\/\/|\\)/.test(rawTo);
           this.redirectTo = isSafeInternalRoute ? rawTo : '/';
-          const state = this.authService.getSecureLocalStorageItem(stateKey);
-          const nonce = this.authService.getSecureLocalStorageItem(nonceKey);
+          // PISAC (spec-003): el handshake vive en sessionStorage y se lee y borra en un solo paso
+          const state = this.handshake.take(stateKey);
           const stateFromUrl = url.queryParams.state;
-          localStorage.removeItem(stateKey);
           if (!state || stateFromUrl !== state) {
             return throwError(() => new Error('OpenId state parameter invalid value'));
           }
@@ -60,13 +63,12 @@ export class RedirectAfterAuthenticationComponent implements OnInit, OnDestroy {
           url.queryParams = {};
           const redirectUri = environment.keycloak.redirectUri.default + '/redirect/?profileMode=' + profileMode + '&to=' + this.redirectTo;
           // PISAC: PKCE, el verificador se usa una sola vez
-          const codeVerifier = this.authService.getSecureLocalStorageItem(pkceVerifierKey);
-          localStorage.removeItem(pkceVerifierKey);
-          return this.usersApi.authenticateUser(params.code, profileMode === ProfileMode.PUBLIC, state, nonce, redirectUri, codeVerifier);
+          const codeVerifier = this.handshake.take(pkceVerifierKey);
+          this.nonce = this.handshake.take(nonceKey);
+          return this.usersApi.authenticateUser(params.code, profileMode === ProfileMode.PUBLIC, state, this.nonce, redirectUri, codeVerifier);
         }),
         flatMap(token => {
-          const nonce = this.authService.getSecureLocalStorageItem(nonceKey);
-          localStorage.removeItem(nonceKey);
+          const nonce = this.nonce;
           // OIDC estándar: el nonce viene en id_token (respaldo en access_token por compatibilidad)
           const nonceFromToken = this.authService.getNonceFromToken(token.id_token)
             ?? this.authService.getNonceFromToken(token.access_token);
@@ -74,16 +76,15 @@ export class RedirectAfterAuthenticationComponent implements OnInit, OnDestroy {
             return throwError(() => new Error('OpenId nonce parameter invalid value'));
           }
 
-          this.token = token.access_token;
-          this.authService.setToken(this.token);
-          this.authService.setRefreshToken(token.refresh_token);
-          this.authService.setIdToken(token.id_token);
-          return this.usersApi.me(this.token);
+          this.tokens = { accessToken: token.access_token, refreshToken: token.refresh_token, idToken: token.id_token };
+          // me() decide la ruta segun el rol del token en memoria, por eso se guarda antes de llamarlo
+          this.tokenStore.setTokens(this.tokens);
+          return this.usersApi.me(token.access_token);
         })
       )
       .subscribe(
         (authenticatedUser: AuthenticatedUser) => {
-          this.authService.login(authenticatedUser, this.token);
+          this.authService.establishSession(this.tokens, authenticatedUser);
           // Remove query params (prevent F5 from user and refresh this treatment with informations already use)
           this.router.navigate([this.redirectTo], {
             queryParams: {

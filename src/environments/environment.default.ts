@@ -129,8 +129,8 @@ export const environment = {
       tableView: 'api/warnings/table',
       detailedTableView: 'api/warnings/detailed-table',
       downloadGeometries: 'api/warnings/{{id}}/geometries/{{format}}?lang={{lang}}',
-      downloadS124: 'nw/v1/Get_NW_Message',
-      downloadS124Messages: 'nw/v1/Get_NW_Messages',
+      downloadS124: 'nw/v2/Get_NW_Message',
+      downloadS124Messages: 'nw/v2/Get_NW_Messages',
       // PISAC: paquete S-124 firmado (.ZIP, inglés) de una advertencia publicada
       downloadS124ExchangeSet: 'api/warnings/{{id}}/s124',
       downloadGpxZip: 'api/warnings/download-gpx-zip'
@@ -362,6 +362,12 @@ export const environment = {
     urlLogin: '{{root_url}}/realms/{{realm}}/protocol/openid-connect/auth?client_id=ping-web&response_type=code&state={{state}}&nonce={{nonce}}&redirect_uri={{redirect_uri}}&ui_locales={{lang}}&scope=openid&code_challenge={{code_challenge}}&code_challenge_method=S256',
     urlLogout: '{{root_url}}/realms/{{realm}}/protocol/openid-connect/logout?id_token_hint={{id_token_hint}}&post_logout_redirect_uri={{redirect_uri}}&ui_locales={{lang}}',
     urlToken: '{{root_url}}/realms/{{realm}}/protocol/openid-connect/token',
+    // PISAC (spec-003): recuperacion silenciosa de la sesion SSO (prompt=none en iframe oculto del mismo origen)
+    urlSilentLogin: '{{root_url}}/realms/{{realm}}/protocol/openid-connect/auth?client_id=ping-web&response_type=code&response_mode=query&scope=openid&prompt=none&state={{state}}&nonce={{nonce}}&redirect_uri={{redirect_uri}}&code_challenge={{code_challenge}}&code_challenge_method=S256',
+    silentRedirectPath: '/assets/auth/silent-check-sso.html',
+    silentSsoTimeoutMs: 4000,
+    siblingTabWaitMs: 200,
+    sessionRestoreTimeoutMs: 4500,
     publicRealm: 'ping-public',
     proRealm: 'ping-pro',
     clientId: 'ping-web',
@@ -426,6 +432,5 @@ export const environment = {
     style: '',
     format: 'image/png'
   },
-  localStorageKey: 'XXXX',
   loadingSpinnerTimeout: 200
 };

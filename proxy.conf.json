@@ -1,0 +1,1 @@
+{ "/auth": { "target": "http://localhost:8180", "secure": false, "changeOrigin": true, "logLevel": "warn" } }
