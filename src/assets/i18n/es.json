@@ -60,13 +60,13 @@
   "home-page": {
     "title": "Bienvenido a la Plataforma de Información de Seguridad Acuática",
     "hero": {
-      "eyebrow": "SHN · Venezuela",
+      "eyebrow": "SHOMAR · Venezuela",
       "cta-map": "Ver advertencias en el mapa",
       "quick-access": "Accesos rápidos",
       "warnings-description": "Mapa con las advertencias y avisos a los navegantes en vigencia.",
       "regulations-description": "Georregulaciones y medidas vigentes en los espacios acuáticos.",
       "subscriptions-description": "Reciba por correo las advertencias de su zona.",
-      "contributions-description": "Informe al SHN de peligros o anomalías en la navegación."
+      "contributions-description": "Informe al SHOMAR de peligros o anomalías en la navegación."
     },
     "disclaimer": {
       "title": "Advertencia de uso",
@@ -79,7 +79,7 @@
   },
   "data-services-page": {
     "title": "Servicios de datos",
-    "lead": "Integre las <strong>advertencias náuticas del SHN</strong> en sus sistemas de navegación, ECDIS o portales. Los datos se entregan a petición en formato <strong>IHO S-124</strong> y reflejan siempre la información en vigencia.",
+    "lead": "Integre las <strong>advertencias náuticas del SHOMAR</strong> en sus sistemas de navegación, ECDIS o portales. Los datos se entregan a petición en formato <strong>IHO S-124</strong> y reflejan siempre la información en vigencia.",
     "badges": {
       "s124": "S-124 ed. 1.5 y 2.0",
       "secom": "SECOM · IEC 63173-2",
@@ -269,7 +269,7 @@
       "tables": "Tablas",
       "my-surveys": "Mis levantamientos",
       "new-test": "Analizar información náutica de un levantamiento",
-      "new-deposit": "Enviar un levantamiento al SHN",
+      "new-deposit": "Enviar un levantamiento al SHOMAR",
       "edit-deposit": "Editar transmisión de levantamiento",
       "edit-test": "Editar análisis de levantamiento"
     },
@@ -384,14 +384,14 @@
     },
     "choice": {
       "title": "Hacer una nueva contribución",
-      "description": "<p>Contribuye enviando nueva información que tenga un impacto en la navegación.<br/><br/>Si sientes que tu información es urgente y es probable que sea objeto de una advertencia de navegación, selecciona Reportar un nuevo peligro.<br/><br/><b>Advertencia:</b> Este servicio de transmisión de información es procesado por las autoridades nacionales (SHN). En caso de emergencia inminente en el mar, contacte inmediatamente a la Estación de Guardacostas más cercana por radio VHF Canal 16.<br/><br/>Tu contribución concierne a:</p>",
+      "description": "<p>Contribuye enviando nueva información que tenga un impacto en la navegación.<br/><br/>Si sientes que tu información es urgente y es probable que sea objeto de una advertencia de navegación, selecciona Reportar un nuevo peligro.<br/><br/><b>Advertencia:</b> Este servicio de transmisión de información es procesado por las autoridades nacionales (SHOMAR). En caso de emergencia inminente en el mar, contacte inmediatamente a la Estación de Guardacostas más cercana por radio VHF Canal 16.<br/><br/>Tu contribución concierne a:</p>",
       "buttons": {
         "new-danger": "Reportar un nuevo peligro",
         "forecast": "Una previsión de actividades en el mar",
-        "update": "Actualizar una carta náutica o publicación náutica de SHN",
-        "shom-map-anomaly": "Anomalía en una carta náutica de SHN",
-        "shom-publication-anomaly": "Anomalía en una publicación náutica de SHN",
-        "futur-update-information": "Información para futuras actualizaciones de las cartas y publicaciones náuticas de SHN",
+        "update": "Actualizar una carta náutica o publicación náutica de SHOMAR",
+        "shom-map-anomaly": "Anomalía en una carta náutica de SHOMAR",
+        "shom-publication-anomaly": "Anomalía en una publicación náutica de SHOMAR",
+        "futur-update-information": "Información para futuras actualizaciones de las cartas y publicaciones náuticas de SHOMAR",
         "bathy-data": "Nueva batimetría u otros datos recopilados"
       },
       "new-danger-confirmation": {
@@ -412,7 +412,7 @@
       },
       "bathy": {
         "title": "Creación de la contribución batimétrica",
-        "description": "<p>La detección de desviaciones peligrosas es realizada por CARTONAUT.<br/>Esta es una prueba automática de datos batimétricos contra las cartas náuticas actuales del SHN para detectar desviaciones peligrosas que podrían ser objeto de un AN.<br/>Dependiendo de la elección del titular, se creará una fuente de información basada en desviaciones peligrosas, destinada a productores de información náutica, en particular para el productor de AN en cuestión.<br/>Aquí están las acciones posibles :<br/><ul><li>Prueba:<br/>los datos no se conservan más allá de la estricta necesidad de trazabilidad de la prueba de datos por CARTONAUT</li><li>Transmisión :<br/>el depósito (transmisión) de datos conduce al registro definitivo de estos datos en el SI del SHN, con una validación interna de estos datos por el SHN, así como una experiencia de estos datos y su contribución para la actualización de las cartas náuticas</li></ul></p>",
+        "description": "<p>La detección de desviaciones peligrosas es realizada por CARTONAUT.<br/>Esta es una prueba automática de datos batimétricos contra las cartas náuticas actuales del SHOMAR para detectar desviaciones peligrosas que podrían ser objeto de un AN.<br/>Dependiendo de la elección del titular, se creará una fuente de información basada en desviaciones peligrosas, destinada a productores de información náutica, en particular para el productor de AN en cuestión.<br/>Aquí están las acciones posibles :<br/><ul><li>Prueba:<br/>los datos no se conservan más allá de la estricta necesidad de trazabilidad de la prueba de datos por CARTONAUT</li><li>Transmisión :<br/>el depósito (transmisión) de datos conduce al registro definitivo de estos datos en el SI del SHOMAR, con una validación interna de estos datos por el SHOMAR, así como una experiencia de estos datos y su contribución para la actualización de las cartas náuticas</li></ul></p>",
         "report-danger": {
           "new-report-danger": "Nuevo reporte de profundidad peligrosa",
           "danger-location": "Ubicación del peligro",
@@ -499,7 +499,7 @@
           "georegulationSummary": "Resumen",
           "georegulationAdditionNumbers": "Números adicionales",
           "ping-id": "ID de PISAC",
-          "shom-id": "ID de SHN",
+          "shom-id": "ID de SHOMAR",
           "producer-organization": "Gestor del proyecto",
           "owner-organization": "Propietario del proyecto",
           "name-and-location": "Nombre/ubicación",
@@ -617,7 +617,7 @@
     },
     "report-other-title": "Nuevo reporte",
     "map-anomaly-report": {
-      "title": "Nueva anomalía en una carta náutica del SHN",
+      "title": "Nueva anomalía en una carta náutica del SHOMAR",
       "map-number": "Número de carta",
       "edition-number": "Número de edición",
       "last-patch-number": "Número del último parche",
@@ -628,7 +628,7 @@
       }
     },
     "publication-report": {
-      "title": "Nueva anomalía en una publicación náutica del SHN",
+      "title": "Nueva anomalía en una publicación náutica del SHOMAR",
       "issue-reference": "Referencia de la publicación afectada",
       "up-to-date-at": "Actualizado hasta",
       "chapter-or-page": "Capítulo o página",
@@ -638,7 +638,7 @@
       }
     },
     "future-updates": {
-      "title": "Nueva información para futuras actualizaciones de las cartas y publicaciones náuticas del SHN",
+      "title": "Nueva información para futuras actualizaciones de las cartas y publicaciones náuticas del SHOMAR",
       "information-location": "Ubicación de la información",
       "object-future-info": "Objeto",
       "errors": {
@@ -933,7 +933,7 @@
     "activities": "Actividades",
     "activities-placeholder": "Seleccionar actividades",
     "object": "Objeto",
-    "summary": "Resumen SHN",
+    "summary": "Resumen SHOMAR",
     "calendar-periods": "Períodos calendarios",
     "seasonal-periods": "Períodos estacionales",
     "seasonal-periods-select-day": "Seleccionar un día",
@@ -995,7 +995,7 @@
       "activities": "Actividad(es) afectada(s)",
       "title": "Objeto",
       "entities": "Zonas de responsabilidad",
-      "summary": "Resumen SHN",
+      "summary": "Resumen SHOMAR",
       "areas": "Área(s)",
       "no-part-information": "Sin información de partes",
       "part-fieldset": "Parte",
@@ -1171,8 +1171,8 @@
         "save-test": "Analizar",
         "save-draft": "Guardar borrador",
         "delete-draft": "Eliminar borrador",
-        "transmit-deposit": "Iniciar transmisión del levantamiento a SHN",
-        "transmit-deposit-title": "Guardar el borrador para enviar el levantamiento a SHN"
+        "transmit-deposit": "Iniciar transmisión del levantamiento a SHOMAR",
+        "transmit-deposit-title": "Guardar el borrador para enviar el levantamiento a SHOMAR"
       },
       "transmit-popup": {
         "header": "Transmisión del levantamiento",
@@ -1202,13 +1202,13 @@
         "email-invalid": "Por favor, introduce un correo electrónico válido",
         "required-field": "Campo obligatorio",
         "not-empty": "El campo no debe contener solo espacios en blanco",
-        "file-size-exceed": "El tamaño del archivo no debe exceder 10 GB. Póngase en contacto con la oficina de recolección de información del SHN en bri@shn.mil.ve, quienes se encargarán de encontrar las soluciones adecuadas (envío de disco duro, depósito en la nube...).",
+        "file-size-exceed": "El tamaño del archivo no debe exceder 10 GB. Póngase en contacto con la oficina de recolección de información del SHOMAR en bri@shn.mil.ve, quienes se encargarán de encontrar las soluciones adecuadas (envío de disco duro, depósito en la nube...).",
         "cannot-transmit-because-not-compliant": "Datos no conformes, no puedes iniciar la transmisión, por favor revisa, corrige y guarda de nuevo"
       },
       "confirm": {
         "cancel-message": "Todos los cambios se perderán. ¿Continuar?",
         "delete-message": "El borrador será eliminado. ¿Continuar?",
-        "transmit-message": "El levantamiento será transmitido a SHN. ¿Continuar?",
+        "transmit-message": "El levantamiento será transmitido a SHOMAR. ¿Continuar?",
         "report-message": "¿Estás seguro de que quieres enviar un reporte urgente?"
       },
       "transmission-information-message": "Puedes guardar tu borrador, mantenido por 30 días, para completarlo más tarde, o transmitir tu levantamiento"
@@ -1698,7 +1698,7 @@
   "survey-table": {
     "columns": {
       "identifier": "Identificador",
-      "shom-id": "ID del SHN",
+      "shom-id": "ID del SHOMAR",
       "name-and-location": "Nombre/ubicación",
       "producer-organization": "Gestor del proyecto",
       "owner-organization": "Propietario del proyecto",
@@ -1976,7 +1976,7 @@
           "identifier": "ID PISAC {{identifier}}",
           "name-and-location": "Nombre/ubicación",
           "transmission-period": "Transmisión {{period}}",
-          "shom-id": "ID SHN {{shomId}}",
+          "shom-id": "ID SHOMAR {{shomId}}",
           "producer-organization": "Gestor de proyecto {{producerOrganization}}",
           "owner-organization": "Propietario del proyecto {{ownerOrganization}}",
           "not-compliant": "No conforme",
@@ -2072,7 +2072,7 @@
     "survey-filter-form": {
       "identifier": "Identificador",
       "identifier-placeholder": "Identificador",
-      "shom-id": "ID SHN",
+      "shom-id": "ID SHOMAR",
       "name-and-location": "Nombre/ubicación",
       "name-and-location-placeholder": "Nombre/ubicación",
       "survey-period": "Período del levantamiento",
@@ -2672,9 +2672,9 @@
       "hazard-report": "reporte de nuevo peligro",
       "other-report": "otro reporte",
       "activity-forecast": "previsión de actividad en el mar",
-      "map-anomaly": "discrepancia en el mapa náutico de SHN",
-      "publication-anomaly": "discrepancia en la publicación náutica de SHN",
-      "future-information": "informaciones para futuras actualizaciones de mapas y publicaciones de SHN",
+      "map-anomaly": "discrepancia en el mapa náutico de SHOMAR",
+      "publication-anomaly": "discrepancia en la publicación náutica de SHOMAR",
+      "future-information": "informaciones para futuras actualizaciones de mapas y publicaciones de SHOMAR",
       "lighthouse-and-beacon": "faro y baliza",
       "georegulation": "georregulación",
       "survey-transmission": "levantamiento transmitido",
@@ -2859,7 +2859,7 @@
     },
     "maritime-service-type": {
       "national_delegated_coordinator": "Coordinador delegado nacional",
-      "shom_geographic_area": "Área geográfica SHN",
+      "shom_geographic_area": "Área geográfica SHOMAR",
       "navarea_coordinator": "Coordinador NAVAREA",
       "semaphore": "Guardacostas",
       "lighthouses_and_beacons": "Faros y balizas",
@@ -3145,7 +3145,7 @@
     "reference-url": "Url",
     "reference-attachment-or-url": "Adjuntos / Url",
     "confirm-delete-reference": "¿Estás seguro de que quieres eliminar esta referencia?",
-    "urn-pattern-error": "El URN debe tener un formato válido (ej. urn:mrn:shn:entidad:01). No se permiten espacios ni acentos.",
+    "urn-pattern-error": "El URN debe tener un formato válido (ej. urn:mrn:shomar:entidad:01). No se permiten espacios ni acentos.",
     "no-reference": "Esta zona no tiene referencias."
   },
   "maritime-entity-type": {
@@ -3225,7 +3225,7 @@
     "maritime-notice-producer": "Productor de AN",
     "folder-manager": "Gestor de expedientes",
     "survey-owner": "Propietario del levantamiento",
-    "shom-service": "Organismo SHN",
+    "shom-service": "Organismo SHOMAR",
     "areas": "Áreas",
     "all-areas": "Seleccionar áreas",
     "tags": "Etiquetas",
@@ -3710,7 +3710,7 @@
     "user-role": "Rol",
     "save": "Guardar",
     "add-user-title-card": "Añadir un usuario",
-    "tooltip-about-adding-user": "Para añadir a un organismo a una persona ya registrada que no tiene derechos en los organismos administrados por el administrador, solo la administración funcional de SHN puede actuar.",
+    "tooltip-about-adding-user": "Para añadir a un organismo a una persona ya registrada que no tiene derechos en los organismos administrados por el administrador, solo la administración funcional de SHOMAR puede actuar.",
     "select-user": "Seleccionar un usuario",
     "select-role": "Seleccionar un rol",
     "success": "El rol ha sido asignado",
