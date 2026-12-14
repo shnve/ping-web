@@ -28,7 +28,7 @@
             [mediumLabel]="'account.creation.p-password-component.medium-label' | translate"
             [strongLabel]="'account.creation.p-password-component.strong-label' | translate"
             [strongRegex]="passwordStrongRegex" [toggleMask]="true"
-            [feedback]="true" id="password" (keypress)="onKeypressEvent($event)" required ngDefaultControl>
+            [feedback]="true" id="password" (input)="onKeypressEvent($event)" (keypress)="onKeypressEvent($event)" required ngDefaultControl>
             <ng-template pTemplate="footer">
               <hr />
               <ul>
@@ -37,6 +37,7 @@
                 <li translate>account.creation.p-password-component.footer.tip3</li>
                 <li translate>account.creation.p-password-component.footer.tip4</li>
                 <li translate>account.creation.p-password-component.footer.tip5</li>
+                <li translate>account.creation.p-password-component.footer.tip6</li>
               </ul>
             </ng-template>
           </p-password>

@@ -1303,7 +1303,7 @@
         "title": "Tus credenciales",
         "email": "Dirección de correo electrónico (obligatorio)",
         "password": "Contraseña (obligatorio)",
-        "password-allowed-specials": "Caracteres especiales permitidos: ! @ # $ % ^ & * ( ) - _ = + . , ? (no use /, \\, espacios, comillas ni otros símbolos).",
+        "password-allowed-specials": "Requisitos: Mínimo 10 caracteres, con al menos una mayúscula, una minúscula, un número y un carácter especial permitido: ! @ # $ % ^ & * ( ) - _ = + . , ? (distinta de su correo y sin /, \\, espacios, comillas ni otros símbolos).",
         "identifier": "Identificador (apodo)"
       },
       "information": {
@@ -1346,7 +1346,7 @@
       "submit": "Enviar",
       "errors": {
         "email-invalid": "Por favor, introduce un correo electrónico válido",
-        "password-invalid": "La contraseña debe tener entre 10 y 128 caracteres, incluir mayúscula, minúscula, número y al menos un carácter especial permitido (! @ # $ % ^ & * ( ) - _ = + . , ?), sin /, \\, espacios ni otros símbolos.",
+        "password-invalid": "La contraseña debe tener mínimo 10 caracteres, incluir al menos una mayúscula (A-Z), una minúscula (a-z), un número (0-9) y un carácter especial permitido (! @ # $ % ^ & * ( ) - _ = + . , ?), sin /, \\, espacios, comillas ni otros símbolos.",
         "firstName-invalid": "Por favor, introduce tu nombre",
         "lastName-invalid": "Por favor, introduce tu apellido",
         "role-invalid": "Por favor, introduce un rol",
@@ -1357,23 +1357,24 @@
         "captcha-invalid": "Por favor, introduce una respuesta válida para el captcha",
         "enum.user-creation-error-message": {
           "user-already-exists": "Ya existe una cuenta con este correo",
-          "password-policy-not-met": "La contraseña no cumple la política de seguridad, contiene caracteres no permitidos (solo se aceptan ! @ # $ % ^ & * ( ) - _ = + . , ?) o ya fue utilizada recientemente.",
+          "password-policy-not-met": "La contraseña no cumple la política de seguridad: debe tener mínimo 10 caracteres con mayúscula, minúscula, número y al menos un símbolo permitido (! @ # $ % ^ & * ( ) - _ = + . , ?), no coincidir con su correo ni con contraseñas comunes o utilizadas recientemente.",
           "unknown-error": "Error desconocido durante la creación"
         },
         "network-error": "Error del lado del cliente o de la red",
         "unhandled-error": "Error desconocido no manejado del lado del servidor"
       },
       "p-password-component": {
-        "prompt-label": "...",
+        "prompt-label": "Escriba una contraseña segura (mínimo 10 caracteres)",
         "weak-label": "Débil",
         "medium-label": "Media",
         "strong-label": "Fuerte",
         "footer": {
-          "tip1": "Al menos una minúscula",
-          "tip2": "Al menos una mayúscula",
-          "tip3": "Al menos un número",
+          "tip1": "Al menos una letra minúscula (a-z)",
+          "tip2": "Al menos una letra mayúscula (A-Z)",
+          "tip3": "Al menos un número (0-9)",
           "tip4": "Mínimo 10 caracteres",
-          "tip5": "Al menos un carácter especial permitido: ! @ # $ % ^ & * ( ) - _ = + . , ?"
+          "tip5": "Al menos un carácter especial permitido: ! @ # $ % ^ & * ( ) - _ = + . , ?",
+          "tip6": "Distinta de su correo, no trivial y sin /, \\, espacios, comillas ni otros símbolos"
         }
       },
       "modal": {

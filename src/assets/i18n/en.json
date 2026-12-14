@@ -1303,7 +1303,7 @@
         "title": "Your credentials",
         "email": "Email address (mandatory)",
         "password": "Password (mandatory)",
-        "password-allowed-specials": "Allowed special characters: ! @ # $ % ^ & * ( ) - _ = + . , ? (do not use /, \\, spaces, quotes or other symbols).",
+        "password-allowed-specials": "Requirements: At least 10 characters, including at least one uppercase letter, one lowercase letter, one number and one allowed special character: ! @ # $ % ^ & * ( ) - _ = + . , ? (different from your email and without /, \\, spaces, quotes or other symbols).",
         "identifier": "Identifier (nickname)"
       },
       "information": {
@@ -1346,7 +1346,7 @@
       "submit": "Submit",
       "errors": {
         "email-invalid": "Please enter valid email",
-        "password-invalid": "The password must be 10 to 128 characters long, include uppercase, lowercase, a number and at least one allowed special character (! @ # $ % ^ & * ( ) - _ = + . , ?), without /, \\, spaces or other symbols.",
+        "password-invalid": "The password must have at least 10 characters, include at least one uppercase letter (A-Z), one lowercase letter (a-z), one number (0-9) and one allowed special character (! @ # $ % ^ & * ( ) - _ = + . , ?), without /, \\, spaces, quotes or other symbols.",
         "firstName-invalid": "Please enter your first name",
         "lastName-invalid": "Please enter your last name",
         "role-invalid": "Please enter a role",
@@ -1357,23 +1357,24 @@
         "captcha-invalid": "Please enter valid answer to captcha",
         "enum.user-creation-error-message": {
           "user-already-exists": "Account already exists with this email",
-          "password-policy-not-met": "The password does not meet the security policy, contains disallowed characters (only ! @ # $ % ^ & * ( ) - _ = + . , ? are accepted) or was recently used.",
+          "password-policy-not-met": "The password does not meet the security policy: it must have at least 10 characters with uppercase, lowercase, a number and at least one allowed symbol (! @ # $ % ^ & * ( ) - _ = + . , ?), and must not match your email, common passwords or recently used passwords.",
           "unknown-error": "Unknown error during creation"
         },
         "network-error": "Client-side or network error",
         "unhandled-error": "Unhandled unknown server-side error"
       },
       "p-password-component": {
-        "prompt-label": "...",
+        "prompt-label": "Enter a strong password (at least 10 characters)",
         "weak-label": "Weak",
         "medium-label": "Medium",
         "strong-label": "Strong",
         "footer": {
-          "tip1": "At least one lowercase",
-          "tip2": "At least one uppercase",
-          "tip3": "At least one numeric",
-          "tip4": "Minimum 10 characters",
-          "tip5": "At least one allowed special character: ! @ # $ % ^ & * ( ) - _ = + . , ?"
+          "tip1": "At least one lowercase letter (a-z)",
+          "tip2": "At least one uppercase letter (A-Z)",
+          "tip3": "At least one number (0-9)",
+          "tip4": "At least 10 characters",
+          "tip5": "At least one allowed special character: ! @ # $ % ^ & * ( ) - _ = + . , ?",
+          "tip6": "Different from your email, non-common, and without /, \\, spaces, quotes or other symbols"
         }
       },
       "modal": {
