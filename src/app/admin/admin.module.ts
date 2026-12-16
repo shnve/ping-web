@@ -46,6 +46,7 @@ import { SubAreaDetailsComponent } from './pages/sub-area/sub-area-details/sub-a
 import { SubAreaFormComponent } from './pages/sub-area/sub-area-form/sub-area-form.component';
 import { SubAreaListComponent } from './pages/sub-area/sub-area-list/sub-area-list.component';
 import { CartographyManagementComponent } from './pages/cartography/cartography-management.component';
+import { SecomGovernanceComponent } from './pages/secom-governance/secom-governance.component';
 
 
 @NgModule({
@@ -90,7 +91,8 @@ import { CartographyManagementComponent } from './pages/cartography/cartography-
     StaticPageFormComponent,
     ViewGeometryComponent,
     MaritimeServiceFilterComponent,
-    CartographyManagementComponent
+    CartographyManagementComponent,
+    SecomGovernanceComponent
   ],
   imports: [
     SharedModule,

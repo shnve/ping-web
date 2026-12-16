@@ -1,0 +1,332 @@
+<div class="secom-governance-page" *ngIf="isFunctionalAdmin">
+  <p-confirmDialog key="secomResignConfirm"></p-confirmDialog>
+
+  <pisac-page-header variant="light"
+                     icon="pi pi-shield"
+                     title="secom-governance.title"
+                     subtitle="secom-governance.subtitle">
+    <button actions
+            pButton
+            type="button"
+            class="p-button-outlined"
+            data-testid="refresh-governance-btn"
+            [disabled]="isLoadingCertificates || isLoadingAudit || isResigning"
+            [label]="'secom-governance.actions.refresh' | translate"
+            icon="pi pi-refresh"
+            (click)="refreshAll()">
+    </button>
+  </pisac-page-header>
+
+  <!-- ALERTAS DE ESTADO DEL ALMACÉN CRIPTOGRÁFICO -->
+  <div class="secom-alert secom-alert--warning"
+       data-testid="embedded-keystore-alert"
+       *ngIf="certificatesStatus?.embeddedTestKeystore">
+    <i class="pi pi-exclamation-triangle secom-alert__icon" aria-hidden="true"></i>
+    <div class="secom-alert__body">
+      <strong>{{ 'secom-governance.alerts.embedded-keystore-title' | translate }}</strong>
+      <p>{{ 'secom-governance.alerts.embedded-keystore-detail' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="secom-alert secom-alert--danger"
+       data-testid="keystore-unavailable-alert"
+       *ngIf="certificatesStatus && !certificatesStatus.keystoreAvailable">
+    <i class="pi pi-times-circle secom-alert__icon" aria-hidden="true"></i>
+    <div class="secom-alert__body">
+      <strong>{{ 'secom-governance.alerts.keystore-unavailable-title' | translate }}</strong>
+      <p>{{ 'secom-governance.alerts.keystore-unavailable-detail' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="secom-alert secom-alert--warning"
+       data-testid="certificate-expiry-alert"
+       *ngIf="certificatesStatus?.keystoreAvailable && hasCertificateValidityWarning()">
+    <i class="pi pi-clock secom-alert__icon" aria-hidden="true"></i>
+    <div class="secom-alert__body">
+      <strong>{{ 'secom-governance.alerts.validity-warning-title' | translate }}</strong>
+      <p>{{ 'secom-governance.alerts.validity-warning-detail' | translate }}</p>
+    </div>
+  </div>
+
+  <!-- SECCIÓN 1: ESTADO PÚBLICO X.509 DE CERTIFICADOS ACTIVOS -->
+  <pisac-card icon="pi pi-verified"
+              title="secom-governance.certificates.card-title"
+              subtitle="secom-governance.certificates.card-subtitle">
+    <div class="algo-summary-bar" *ngIf="certificatesStatus">
+      <span>
+        <strong>{{ 'secom-governance.certificates.s100-algorithm' | translate }}:</strong>
+        <code>{{ certificatesStatus.configuredS100SigningAlgorithm }}</code>
+      </span>
+      <span>
+        <strong>{{ 'secom-governance.certificates.secom-algorithm' | translate }}:</strong>
+        <code>{{ certificatesStatus.configuredSecomSignatureAlgorithm }}</code>
+      </span>
+      <span>
+        <strong>{{ 'secom-governance.certificates.checked-at' | translate }}:</strong>
+        <span>{{ certificatesStatus.checkedAtUtc | date:'yyyy-MM-dd HH:mm:ss':'UTC' }} UTC</span>
+      </span>
+    </div>
+
+    <div class="certificates-grid" *ngIf="certificatesStatus?.certificates?.length">
+      <article class="cert-card"
+               data-testid="certificate-card"
+               *ngFor="let cert of certificatesStatus.certificates; trackBy: trackByCertRole">
+        <div class="cert-card__header">
+          <div>
+            <h3 class="cert-card__role">{{ ('secom-governance.certificates.roles.' + cert.role) | translate }}</h3>
+            <span class="cert-card__alias">
+              {{ 'secom-governance.certificates.alias' | translate }}: <code>{{ cert.alias || '—' }}</code>
+            </span>
+          </div>
+          <p-tag [severity]="getValiditySeverity(cert.validityStatus)"
+                 [value]="('secom-governance.certificates.validity.' + cert.validityStatus) | translate">
+          </p-tag>
+        </div>
+
+        <dl class="cert-card__meta" *ngIf="cert.present; else missingCertTpl">
+          <div class="cert-card__row">
+            <dt>{{ 'secom-governance.certificates.subject' | translate }}</dt>
+            <dd class="mono-wrap">{{ cert.subjectDn }}</dd>
+          </div>
+          <div class="cert-card__row">
+            <dt>{{ 'secom-governance.certificates.issuer' | translate }}</dt>
+            <dd class="mono-wrap">{{ cert.issuerDn }}</dd>
+          </div>
+          <div class="cert-card__row cert-card__row--split">
+            <div>
+              <dt>{{ 'secom-governance.certificates.serial' | translate }}</dt>
+              <dd><code>{{ cert.serialNumberHex }}</code></dd>
+            </div>
+            <div>
+              <dt>{{ 'secom-governance.certificates.algorithm' | translate }}</dt>
+              <dd><code>{{ cert.signatureAlgorithm }}</code> ({{ cert.publicKeyAlgorithm }})</dd>
+            </div>
+          </div>
+          <div class="cert-card__row cert-card__row--split">
+            <div>
+              <dt>{{ 'secom-governance.certificates.validity-window' | translate }}</dt>
+              <dd>
+                {{ cert.notBeforeUtc | date:'yyyy-MM-dd':'UTC' }}
+                &rarr;
+                {{ cert.notAfterUtc | date:'yyyy-MM-dd':'UTC' }} (UTC)
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'secom-governance.certificates.days-remaining' | translate }}</dt>
+              <dd>{{ cert.daysUntilExpiration }} {{ 'secom-governance.certificates.days-unit' | translate }}</dd>
+            </div>
+          </div>
+          <div class="cert-card__row">
+            <dt>{{ 'secom-governance.certificates.sha256' | translate }}</dt>
+            <dd class="mono-wrap"><code>{{ cert.sha256Fingerprint }}</code></dd>
+          </div>
+        </dl>
+
+        <ng-template #missingCertTpl>
+          <p class="cert-card__missing">{{ 'secom-governance.certificates.missing-detail' | translate }}</p>
+        </ng-template>
+      </article>
+    </div>
+  </pisac-card>
+
+  <!-- SECCIÓN 2: RE-FIRMA MASIVA S-124 DE ADVERTENCIAS EN VIGENCIA -->
+  <pisac-card icon="pi pi-sync"
+              title="secom-governance.resign.card-title"
+              subtitle="secom-governance.resign.card-subtitle">
+    <div class="resign-panel">
+      <div class="resign-panel__description">
+        <p>{{ 'secom-governance.resign.explanation' | translate }}</p>
+      </div>
+      <div class="resign-panel__cta">
+        <button pButton
+                type="button"
+                class="p-button-warning"
+                data-testid="resign-action-btn"
+                [disabled]="!canTriggerResign()"
+                [icon]="isResigning ? 'pi pi-spin pi-spinner' : 'pi pi-key'"
+                [label]="(isResigning ? 'secom-governance.resign.button-loading' : 'secom-governance.resign.button-label') | translate"
+                (click)="requestResignConfirmation()">
+        </button>
+      </div>
+    </div>
+
+    <div class="resign-summary"
+         data-testid="last-resign-summary"
+         *ngIf="lastResignResult">
+      <div class="resign-summary__header">
+        <strong>{{ 'secom-governance.resign.last-result-title' | translate }}</strong>
+        <button pButton
+                type="button"
+                class="p-button-sm p-button-text"
+                icon="pi pi-filter"
+                [label]="'secom-governance.resign.filter-batch' | translate"
+                (click)="filterByBatch(lastResignResult.batchId)">
+        </button>
+      </div>
+      <div class="resign-summary__metrics">
+        <span>
+          <strong>{{ 'secom-governance.resign.metric-batch' | translate }}:</strong>
+          <code>{{ lastResignResult.batchId }}</code>
+        </span>
+        <span>
+          <strong>{{ 'secom-governance.resign.metric-eligible' | translate }}:</strong>
+          {{ lastResignResult.eligibleWarningsCount }} / {{ lastResignResult.totalPublishedEvaluated }}
+        </span>
+        <span>
+          <strong>{{ 'secom-governance.resign.metric-skipped' | translate }}:</strong>
+          {{ lastResignResult.skippedNonS124WarningsCount }}
+        </span>
+        <span>
+          <strong>{{ 'secom-governance.resign.metric-packages-ok' | translate }}:</strong>
+          {{ lastResignResult.packagesResignedSuccess }}
+        </span>
+        <span>
+          <strong>{{ 'secom-governance.resign.metric-packages-failed' | translate }}:</strong>
+          {{ lastResignResult.packagesFailedCount }}
+        </span>
+        <span>
+          <strong>{{ 'secom-governance.resign.metric-duration' | translate }}:</strong>
+          {{ lastResignResult.durationMs }} ms
+        </span>
+      </div>
+
+      <ul class="resign-summary__failures" *ngIf="lastResignResult.failures?.length">
+        <li *ngFor="let item of lastResignResult.failures">
+          <code>{{ item.datasetIdentifier }}</code> ({{ item.language | uppercase }}) —
+          <strong>{{ item.errorCode }}</strong>: {{ item.errorSummary }}
+        </li>
+      </ul>
+    </div>
+  </pisac-card>
+
+  <!-- SECCIÓN 3: BITÁCORA AUDITABLE DE FIRMAS OHI S-100 / SECOM -->
+  <pisac-card icon="pi pi-history"
+              title="secom-governance.audit.card-title"
+              subtitle="secom-governance.audit.card-subtitle">
+    <div class="audit-filters">
+      <div class="audit-filters__field">
+        <label for="auditOperationFilter">{{ 'secom-governance.audit.filters.operation-label' | translate }}</label>
+        <select id="auditOperationFilter"
+                class="pisac-native-select"
+                [(ngModel)]="selectedOperationType"
+                (change)="onFilterChange()">
+          <option *ngFor="let opt of operationFilterOptions" [ngValue]="opt.value">
+            {{ opt.labelKey | translate }}
+          </option>
+        </select>
+      </div>
+
+      <div class="audit-filters__field">
+        <label for="auditStatusFilter">{{ 'secom-governance.audit.filters.status-label' | translate }}</label>
+        <select id="auditStatusFilter"
+                class="pisac-native-select"
+                [(ngModel)]="selectedStatus"
+                (change)="onFilterChange()">
+          <option *ngFor="let opt of statusFilterOptions" [ngValue]="opt.value">
+            {{ opt.labelKey | translate }}
+          </option>
+        </select>
+      </div>
+
+      <div class="audit-filters__batch-chip" *ngIf="selectedBatchId">
+        <span>
+          {{ 'secom-governance.audit.filters.active-batch' | translate }}:
+          <code>{{ selectedBatchId }}</code>
+        </span>
+        <button pButton
+                type="button"
+                class="p-button-sm p-button-text p-button-danger"
+                icon="pi pi-times"
+                [attr.aria-label]="'secom-governance.audit.filters.clear-batch' | translate"
+                (click)="clearBatchFilter()">
+        </button>
+      </div>
+    </div>
+
+    <div class="pisac-table-card">
+      <div class="pisac-table-scroll">
+        <table class="administration-table" data-testid="signature-audit-table">
+          <thead>
+            <tr>
+              <th>{{ 'secom-governance.audit.table.signed-at' | translate }}</th>
+              <th>{{ 'secom-governance.audit.table.operation' | translate }}</th>
+              <th>{{ 'secom-governance.audit.table.status' | translate }}</th>
+              <th>{{ 'secom-governance.audit.table.dataset' | translate }}</th>
+              <th>{{ 'secom-governance.audit.table.certificates' | translate }}</th>
+              <th>{{ 'secom-governance.audit.table.hashes' | translate }}</th>
+              <th>{{ 'secom-governance.audit.table.actor' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of auditPage?.content; trackBy: trackByAuditId" data-testid="signature-audit-row">
+              <td>
+                <div class="audit-date-utc">{{ row.signedAtUtc | date:'yyyy-MM-dd HH:mm:ss':'UTC' }} UTC</div>
+                <small class="audit-date-local">{{ row.signedAtUtc | date:'yyyy-MM-dd HH:mm:ss' }}</small>
+              </td>
+              <td>
+                <p-tag [severity]="getOperationSeverity(row.operationType)"
+                       [value]="('secom-governance.audit.operation.' + row.operationType) | translate">
+                </p-tag>
+                <div *ngIf="row.batchId" class="audit-subtext" [title]="row.batchId">
+                  {{ 'secom-governance.audit.table.batch' | translate }}:
+                  <button type="button" class="batch-link-btn" (click)="filterByBatch(row.batchId)">
+                    <code>{{ formatBatchShort(row.batchId) }}</code>
+                  </button>
+                </div>
+              </td>
+              <td>
+                <p-tag [severity]="getAuditStatusSeverity(row.status)"
+                       [value]="('secom-governance.audit.status.' + row.status) | translate">
+                </p-tag>
+                <div class="audit-error-detail" *ngIf="row.status === 'FAILED'">
+                  <code *ngIf="row.errorCode">{{ row.errorCode }}</code>
+                  <span *ngIf="row.errorSummary">{{ row.errorSummary }}</span>
+                </div>
+              </td>
+              <td>
+                <div><strong>{{ row.warningFullNumber || row.warningId }}</strong></div>
+                <div class="audit-subtext">
+                  <code>{{ row.datasetIdentifier }}</code> &bull; <span class="lang-pill">{{ row.language | uppercase }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="audit-cert-line" [title]="row.s100CertSubject || ''">
+                  <strong>S-100:</strong> <code>{{ row.s100CertSerial || '—' }}</code>
+                  <small class="mono-truncate" *ngIf="row.s100CertSubject">{{ row.s100CertSubject }}</small>
+                </div>
+                <div class="audit-cert-line" [title]="row.secomCertSubject || ''">
+                  <strong>SECOM:</strong> <code>{{ row.secomCertSerial || '—' }}</code>
+                  <small class="mono-truncate" *ngIf="row.secomCertSubject">{{ row.secomCertSubject }}</small>
+                </div>
+              </td>
+              <td>
+                <div class="audit-subtext" [title]="row.gmlSha384 || ''">
+                  <strong>GML:</strong> <code>{{ formatFingerprintShort(row.gmlSha384) }}</code>
+                </div>
+                <div class="audit-subtext" [title]="row.zipSha256 || ''">
+                  <strong>ZIP:</strong> <code>{{ formatFingerprintShort(row.zipSha256) }}</code>
+                </div>
+              </td>
+              <td>
+                <span>{{ row.triggeredBy }}</span>
+              </td>
+            </tr>
+            <tr *ngIf="!isLoadingAudit && (!auditPage?.content || auditPage.content.length === 0)">
+              <td colspan="7" class="audit-empty-cell" data-testid="signature-audit-empty">
+                {{ 'secom-governance.audit.empty' | translate }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <app-ping-paginator
+        *ngIf="auditPage && auditPage.totalElements > 0"
+        [page]="auditPage"
+        [currentSize]="currentSize"
+        [currentPage]="currentPage"
+        (changePage)="handlePageEvent($event)">
+      </app-ping-paginator>
+    </div>
+  </pisac-card>
+</div>

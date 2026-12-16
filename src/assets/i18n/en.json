@@ -171,6 +171,7 @@
       "static-logos": "Static images",
       "static-sections": "Static sections",
       "cartography": "Cartography (GeoPDF / TIFF)",
+      "s124-secom": "S-124 / SECOM Governance",
       "data-services": "Data services"
     },
     "home": "Home",
@@ -212,6 +213,7 @@
       "static-logo": "Static images list",
       "static-section": "Static sections list",
       "cartography": "Cartography Management (GeoPDF / TIFF)",
+      "s124-secom": "S-124 / SECOM Cryptographic Governance",
       "contributions": "Contributions",
       "new-contribution": "New contribution",
       "service-contribution": "{{service}} contributions",
@@ -3797,5 +3799,115 @@
     },
     "required-note": "Fields marked with * are required.",
     "delete-range": "Delete range"
+  },
+  "secom-governance": {
+    "title": "IHO S-124 / SECOM Cryptographic Governance",
+    "subtitle": "Public X.509 status of the SHOMAR institutional keystore, bulk re-signing of in-force navigational warnings and auditable signature log",
+    "actions": {
+      "refresh": "Refresh status"
+    },
+    "alerts": {
+      "embedded-keystore-title": "Embedded test keystore active",
+      "embedded-keystore-detail": "The server is currently using the embedded test certificate keystore bundled with the application (valid for pre-operational validation). Full production operation must point to the external institutional keystore.",
+      "keystore-unavailable-title": "Certificate keystore unavailable or incomplete",
+      "keystore-unavailable-detail": "Unable to validate all active signing certificates on the server. Verify the cryptographic keystore configuration before triggering a bulk re-signing.",
+      "validity-warning-title": "X.509 certificate validity notice",
+      "validity-warning-detail": "One or more certificates are expiring soon, expired, or missing. Review the details below to plan rotation and subsequent re-signing."
+    },
+    "certificates": {
+      "card-title": "Active X.509 Certificates Status (S-100 Part 15 and SECOM v1)",
+      "card-subtitle": "Public verification metadata of the active institutional certificate on the server",
+      "s100-algorithm": "S-100 Algorithm",
+      "secom-algorithm": "SECOM Profile",
+      "checked-at": "Checked",
+      "alias": "Alias",
+      "subject": "Subject DN",
+      "issuer": "Issuer DN",
+      "serial": "Serial Number (Hex)",
+      "algorithm": "Algorithm and public key",
+      "validity-window": "Validity window",
+      "days-remaining": "Remaining time",
+      "days-unit": "days",
+      "sha256": "SHA-256 Fingerprint",
+      "missing-detail": "No valid X.509 certificate was found for this alias in the active keystore.",
+      "roles": {
+        "S100_SIGNING": "S-100 / S-124 Data Signer",
+        "S100_CA": "S-100 Root Certificate Authority",
+        "SECOM_SIGNING": "SECOM v1 Transport Signer",
+        "SECOM_CA": "SECOM Root Certificate Authority"
+      },
+      "validity": {
+        "VALID": "In force",
+        "EXPIRING_SOON": "Expiring soon (<= 30d)",
+        "EXPIRED": "Expired",
+        "NOT_YET_VALID": "Not yet valid",
+        "MISSING": "Missing"
+      }
+    },
+    "resign": {
+      "card-title": "Bulk Re-signing of In-Force S-124 Navigational Warnings",
+      "card-subtitle": "Atomic regeneration of Exchange Set (.ZIP) packages and SECOM signatures upon certificate installation or rotation",
+      "explanation": "This action atomically regenerates and re-signs all S-124 Exchange Sets (ES / EN) for published in-force navigational warnings using the active institutional certificate on the server, without altering editorial statuses or bypassing the four-eyes approval rule.",
+      "button-label": "Re-sign in-force warnings",
+      "button-loading": "Re-signing S-124 packages...",
+      "confirm-header": "Confirm bulk S-124 re-signing",
+      "confirm-message": "Do you confirm regenerating and re-signing all S-124 packages (ES and EN) for published in-force navigational warnings using the active institutional certificate on the server? This operation will be recorded in the auditable signature log.",
+      "confirm-accept": "Yes, run bulk re-signing",
+      "confirm-reject": "Cancel",
+      "last-result-title": "Summary of the latest batch executed in this session",
+      "filter-batch": "Filter audit log by this batch",
+      "metric-batch": "Batch ID",
+      "metric-eligible": "Eligible S-124 warnings",
+      "metric-skipped": "Skipped national notices (non S-124)",
+      "metric-packages-ok": "Re-signed packages",
+      "metric-packages-failed": "Packages with isolated failure",
+      "metric-duration": "Duration"
+    },
+    "audit": {
+      "card-title": "IHO Auditable Digital Signature Log",
+      "card-subtitle": "Immutable evidence of initial publication signatures and administrative bulk re-signing batches",
+      "empty": "No signature audit records match the selected filters.",
+      "filters": {
+        "operation-label": "Operation type",
+        "status-label": "Outcome",
+        "all-operations": "All operations",
+        "all-statuses": "All statuses",
+        "active-batch": "Filtered batch",
+        "clear-batch": "Clear batch filter"
+      },
+      "operation": {
+        "PUBLISH": "Initial publication",
+        "RESIGN": "Bulk re-signing"
+      },
+      "status": {
+        "SUCCESS": "Succeeded",
+        "FAILED": "Failed"
+      },
+      "table": {
+        "signed-at": "Date / Time (UTC and local)",
+        "operation": "Operation / Batch",
+        "status": "Status",
+        "dataset": "Warning / Dataset",
+        "certificates": "Certificates (Serial / Subject)",
+        "hashes": "Digests (GML / ZIP)",
+        "actor": "Actor",
+        "batch": "Batch"
+      }
+    },
+    "messages": {
+      "error-summary": "S-124 / SECOM Governance",
+      "certificates-load-error": "Unable to retrieve active certificates status.",
+      "audit-load-error": "Unable to load the auditable signature log.",
+      "resign-success-summary": "Bulk re-signing completed",
+      "resign-success-detail": "Successfully re-signed {{packages}} S-124 packages across {{warnings}} in-force navigational warnings ({{skipped}} non-S-124 notices skipped).",
+      "resign-partial-summary": "Re-signing completed with warnings",
+      "resign-partial-detail": "Re-signed {{success}} packages and {{failed}} had isolated failures (preserving their previous packages intact). Check the audit log for details.",
+      "already-in-progress-summary": "Re-signing already in progress",
+      "already-in-progress-detail": "A bulk S-124 re-signing operation is already running. Please wait until it finishes before starting another.",
+      "keystore-unavailable-detail": "The active certificate keystore is unavailable on the server (503). No existing packages were modified.",
+      "keystore-invalid-detail": "The active certificate keystore has missing aliases, invalid keys, or expired certificates. No existing packages were modified.",
+      "forbidden-detail": "You do not hold functional administrator privileges to perform this operation.",
+      "resign-generic-error-detail": "An error occurred while processing the bulk S-124 re-signing. Please check certificate status and the audit log."
+    }
   }
 }

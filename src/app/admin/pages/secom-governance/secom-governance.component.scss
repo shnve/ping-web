@@ -1,0 +1,277 @@
+.secom-governance-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1rem 1.5rem 2rem;
+}
+
+.secom-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1.125rem;
+  border-radius: 8px;
+  border-left: 4px solid;
+
+  &--warning {
+    background-color: #fffbeb;
+    border-color: #d97706;
+    color: #78350f;
+  }
+
+  &--danger {
+    background-color: #fef2f2;
+    border-color: #dc2626;
+    color: #7f1d1d;
+  }
+
+  &__icon {
+    font-size: 1.25rem;
+    margin-top: 0.125rem;
+  }
+
+  &__body {
+    p {
+      margin: 0.25rem 0 0;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+  }
+}
+
+.algo-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 0.625rem 0.875rem;
+  margin-bottom: 1rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+.certificates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.cert-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 1rem;
+  background: #ffffff;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  &__role {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  &__alias {
+    font-size: 0.82rem;
+    color: #475569;
+  }
+
+  &__meta {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    dt {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+
+    dd {
+      margin: 0.125rem 0 0;
+      font-size: 0.85rem;
+      color: #1e293b;
+    }
+  }
+
+  &__row--split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  &__missing {
+    margin: 0;
+    color: #b91c1c;
+    font-size: 0.875rem;
+  }
+}
+
+.mono-wrap {
+  word-break: break-all;
+  font-family: monospace;
+  font-size: 0.8rem;
+}
+
+.mono-truncate {
+  display: block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #64748b;
+}
+
+.resign-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+
+  &__description {
+    flex: 1 1 420px;
+
+    p {
+      margin: 0;
+      color: #334155;
+      line-height: 1.5;
+    }
+  }
+
+  &__cta {
+    flex: 0 0 auto;
+  }
+}
+
+.resign-summary {
+  margin-top: 1rem;
+  padding: 0.875rem 1rem;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  &__metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.85rem;
+  }
+
+  &__failures {
+    margin: 0.75rem 0 0;
+    padding-left: 1.25rem;
+    color: #991b1b;
+    font-size: 0.85rem;
+  }
+}
+
+.audit-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+    }
+  }
+
+  &__batch-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    font-size: 0.82rem;
+  }
+}
+
+.pisac-native-select {
+  height: 2.25rem;
+  padding: 0 0.625rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-size: 0.875rem;
+}
+
+.audit-date-utc {
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+
+.audit-date-local,
+.audit-subtext {
+  font-size: 0.78rem;
+  color: #475569;
+}
+
+.audit-cert-line {
+  font-size: 0.8rem;
+  margin-bottom: 0.2rem;
+}
+
+.audit-error-detail {
+  margin-top: 0.25rem;
+  max-width: 240px;
+  font-size: 0.76rem;
+  color: #991b1b;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.lang-pill {
+  display: inline-block;
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  background-color: #e2e8f0;
+  font-weight: 600;
+  font-size: 0.72rem;
+}
+
+.audit-empty-cell {
+  text-align: center;
+  padding: 1.5rem;
+  color: #64748b;
+}
+
+.batch-link-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #0284c7;
+  cursor: pointer;
+  text-decoration: underline;
+}
+

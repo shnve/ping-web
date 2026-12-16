@@ -344,6 +344,12 @@ export const environment = {
     staticLogo: {
       crud: 'admin-api/static-logos'
     },
+    // PISAC (spec-005 V11-09): endpoints de gobernanza criptografica OHI S-100 / SECOM exclusivos para functional-admin
+    secom: {
+      certificatesStatus: 'secom/certificates-status',
+      resignPublished: 'secom/resign-published',
+      signatureAudit: 'secom/signature-audit'
+    },
     surveys: {
       tableView: 'surveys',
       createOrUpdateDeposit: 'surveys/deposit',

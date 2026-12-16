@@ -171,6 +171,7 @@
       "static-logos": "Imágenes estáticas",
       "static-sections": "Secciones estáticas",
       "cartography": "Cartografía (GeoPDF / TIFF)",
+      "s124-secom": "Gobernanza S-124 / SECOM",
       "data-services": "Servicios de datos"
     },
     "home": "Inicio",
@@ -212,6 +213,7 @@
       "static-logo": "Lista de imágenes estáticas",
       "static-section": "Lista de secciones estáticas",
       "cartography": "Gestión de Cartografía (GeoPDF / TIFF)",
+      "s124-secom": "Gobernanza Criptográfica S-124 / SECOM",
       "contributions": "Contribuciones",
       "new-contribution": "Nueva contribución",
       "service-contribution": "Contribuciones de {{service}}",
@@ -3806,5 +3808,115 @@
     },
     "required-note": "Los campos marcados con * son obligatorios.",
     "delete-range": "Eliminar rango"
+  },
+  "secom-governance": {
+    "title": "Gobernanza Criptográfica OHI S-124 / SECOM",
+    "subtitle": "Estado público X.509 del almacén institucional SHOMAR, re-firma masiva de advertencias náuticas en vigencia y bitácora auditable",
+    "actions": {
+      "refresh": "Actualizar estado"
+    },
+    "alerts": {
+      "embedded-keystore-title": "Almacén criptográfico de prueba embebido activo",
+      "embedded-keystore-detail": "El servidor está utilizando actualmente el almacén de certificados de prueba incluido en la aplicación (válido para validación pre-operacional). En operación plena de producción debe configurarse el almacén institucional externo.",
+      "keystore-unavailable-title": "Almacén de certificados no disponible o incompleto",
+      "keystore-unavailable-detail": "No fue posible validar la totalidad de los certificados firmantes activos en el servidor. Verifique la configuración del almacén criptográfico antes de ejecutar una re-firma masiva.",
+      "validity-warning-title": "Atención sobre vigencia de certificados X.509",
+      "validity-warning-detail": "Uno o más certificados presentan vencimiento próximo, expiración o alias faltante. Revise el detalle a continuación para planificar su rotación y posterior re-firma."
+    },
+    "certificates": {
+      "card-title": "Estado de Certificados X.509 Activos (S-100 Parte 15 y SECOM v1)",
+      "card-subtitle": "Metadatos públicos de verificación del certificado institucional activo en el servidor",
+      "s100-algorithm": "Algoritmo S-100",
+      "secom-algorithm": "Perfil SECOM",
+      "checked-at": "Verificado",
+      "alias": "Alias",
+      "subject": "Titular (Subject DN)",
+      "issuer": "Emisor (Issuer DN)",
+      "serial": "Número de serie (Hex)",
+      "algorithm": "Algoritmo y llave pública",
+      "validity-window": "Ventana de vigencia",
+      "days-remaining": "Plazo restante",
+      "days-unit": "días",
+      "sha256": "Huella SHA-256",
+      "missing-detail": "No se encontró un certificado X.509 válido para este alias en el almacén activo.",
+      "roles": {
+        "S100_SIGNING": "Firmante de Datos S-100 / S-124",
+        "S100_CA": "Autoridad Certificadora Raíz S-100",
+        "SECOM_SIGNING": "Firmante de Transporte SECOM v1",
+        "SECOM_CA": "Autoridad Certificadora Raíz SECOM"
+      },
+      "validity": {
+        "VALID": "En vigencia",
+        "EXPIRING_SOON": "Próximo a vencer (<= 30d)",
+        "EXPIRED": "Vencido",
+        "NOT_YET_VALID": "Aún no vigente",
+        "MISSING": "No encontrado"
+      }
+    },
+    "resign": {
+      "card-title": "Re-firma Masiva de Advertencias Náuticas S-124 en Vigencia",
+      "card-subtitle": "Regeneración atómica de paquetes Exchange Set (.ZIP) y firmas SECOM ante instalación o rotación de certificados",
+      "explanation": "Esta acción regenera y vuelve a firmar de forma atómica todos los conjuntos de intercambio S-124 (ES / EN) de las advertencias náuticas publicadas en vigencia empleando el certificado institucional activo en el servidor, sin modificar estados editoriales ni omitir la regla de visto bueno.",
+      "button-label": "Re-firmar advertencias en vigencia",
+      "button-loading": "Re-firmando paquetes S-124...",
+      "confirm-header": "Confirmar re-firma masiva S-124",
+      "confirm-message": "¿Confirma que desea regenerar y volver a firmar todos los paquetes S-124 (ES y EN) de las advertencias náuticas publicadas en vigencia con el certificado institucional activo en el servidor? La operación quedará asentada en la bitácora auditable.",
+      "confirm-accept": "Sí, ejecutar re-firma masiva",
+      "confirm-reject": "Cancelar",
+      "last-result-title": "Resumen del último lote ejecutado en esta sesión",
+      "filter-batch": "Filtrar bitácora por este lote",
+      "metric-batch": "ID de lote",
+      "metric-eligible": "Advertencias S-124 elegibles",
+      "metric-skipped": "Avisos nacionales omitidos (no S-124)",
+      "metric-packages-ok": "Paquetes re-firmados",
+      "metric-packages-failed": "Paquetes con fallo aislado",
+      "metric-duration": "Duración"
+    },
+    "audit": {
+      "card-title": "Bitácora Auditable de Firmas Digitales OHI",
+      "card-subtitle": "Evidencia inmutable de firmas iniciales en publicación y lotes de re-firma administrativa",
+      "empty": "No existen registros de firma que coincidan con los filtros seleccionados.",
+      "filters": {
+        "operation-label": "Tipo de operación",
+        "status-label": "Resultado",
+        "all-operations": "Todas las operaciones",
+        "all-statuses": "Todos los estados",
+        "active-batch": "Lote filtrado",
+        "clear-batch": "Quitar filtro de lote"
+      },
+      "operation": {
+        "PUBLISH": "Publicación inicial",
+        "RESIGN": "Re-firma masiva"
+      },
+      "status": {
+        "SUCCESS": "Exitosa",
+        "FAILED": "Fallida"
+      },
+      "table": {
+        "signed-at": "Fecha / Hora (UTC y local)",
+        "operation": "Operación / Lote",
+        "status": "Estado",
+        "dataset": "Advertencia / Dataset",
+        "certificates": "Certificados (Serie / Subject)",
+        "hashes": "Huellas (GML / ZIP)",
+        "actor": "Actor",
+        "batch": "Lote"
+      }
+    },
+    "messages": {
+      "error-summary": "Gobernanza S-124 / SECOM",
+      "certificates-load-error": "No se pudo consultar el estado de los certificados activos.",
+      "audit-load-error": "No se pudo cargar la bitácora auditable de firmas.",
+      "resign-success-summary": "Re-firma masiva completada",
+      "resign-success-detail": "Se re-firmaron exitosamente {{packages}} paquetes S-124 correspondientes a {{warnings}} advertencias náuticas en vigencia ({{skipped}} avisos no S-124 omitidos).",
+      "resign-partial-summary": "Re-firma completada con observaciones",
+      "resign-partial-detail": "Se re-firmaron {{success}} paquetes y {{failed}} presentaron fallo aislado (conservando sus paquetes previos intactos). Revise la bitácora para más detalle.",
+      "already-in-progress-summary": "Re-firma en ejecución",
+      "already-in-progress-detail": "Ya existe un proceso de re-firma masiva S-124 en curso. Espere a que finalice antes de iniciar otro.",
+      "keystore-unavailable-detail": "El almacén de certificados activo no está disponible en el servidor (503). No se modificó ningún paquete existente.",
+      "keystore-invalid-detail": "El almacén de certificados activo presenta alias faltantes, llaves inválidas o certificados vencidos. No se modificó ningún paquete existente.",
+      "forbidden-detail": "No cuenta con privilegios de administrador funcional para ejecutar esta operación.",
+      "resign-generic-error-detail": "Ocurrió un error al procesar la re-firma masiva S-124. Verifique el estado de los certificados y la bitácora."
+    }
   }
 }
