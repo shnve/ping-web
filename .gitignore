@@ -50,3 +50,7 @@ Thumbs.db
 
 # mvn files
 /target
+
+# SBOM y bitacoras locales de CI (spec-007)
+/bom.json
+/ci-karma.log
