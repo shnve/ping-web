@@ -1,4 +1,6 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { PermissionsProvider } from '@app/privileges/permissions-provider';
@@ -17,7 +19,8 @@ describe('InputInformationComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     declarations: [InputInformationComponent],
-    imports: [TranslateModule.forRoot()],
+    imports: [FormsModule, TranslateModule.forRoot()],
+    schemas: [NO_ERRORS_SCHEMA],
     providers: [
         TranslateInPipe,
         PermissionsProvider,
@@ -89,5 +92,35 @@ describe('InputInformationComponent', () => {
     })
 
     done();
+  });
+
+  it('should mark mandatory es lang-block with error class when empty or whitespace even with typeDetails selected', () => {
+    component.anInformation = {
+      warningParts: {
+        mandatoryLanguages: ['es', 'en'],
+        optionalLanguages: [],
+        featureParts: []
+      },
+      prerequisites: { typeGeneral: 'AIDS_TO_NAVIGATION' }
+    } as any;
+    component.langs = ['es', 'en'];
+    component.typeDetails = ['BUOY_ADRIFT'];
+    component.validFeaturePart = false;
+    component.information = { es: '   ', en: 'Buoy adrift.' };
+
+    fixture.detectChanges();
+
+    const langBlocks: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('.lang-block');
+    expect(langBlocks.length).toBe(2);
+    expect(langBlocks[0].querySelector('.lang-label')?.textContent?.trim()).toBe('es');
+    expect(langBlocks[0].classList.contains('error')).toBeTrue();
+    expect(langBlocks[1].querySelector('.lang-label')?.textContent?.trim()).toBe('en');
+    expect(langBlocks[1].classList.contains('error')).toBeFalse();
+
+    component.information.es = 'Boya al garete.';
+    component.validFeaturePart = true;
+    fixture.detectChanges();
+
+    expect(langBlocks[0].classList.contains('error')).toBeFalse();
   });
 });

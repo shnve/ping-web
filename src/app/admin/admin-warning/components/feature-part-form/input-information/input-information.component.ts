@@ -424,10 +424,16 @@ export class InputInformationComponent implements ControlValueAccessor, OnChange
   }
 
   isMandatoryLanguage(lang: string): boolean {
-    return this.anInformation.warningParts.mandatoryLanguages.includes(lang);
+    return this.anInformation?.warningParts?.mandatoryLanguages?.includes(lang) ?? false;
   }
 
+  // PISAC: alias explícito para evitar ambigüedad con el nombre heredado containsNonEmptyInformation
+  isMissingInformation(lang: string): boolean {
+    return this.containsNonEmptyInformation(lang);
+  }
+
+  // PISAC: nombre heredado de PING; devuelve true cuando falta el texto o solo contiene espacios tras .trim()
   protected containsNonEmptyInformation(lang: string): boolean {
-    return (!this.information[lang] || this.information[lang]?.trim().length === 0);
+    return (!this.information?.[lang] || this.information[lang]?.trim().length === 0);
   }
 }

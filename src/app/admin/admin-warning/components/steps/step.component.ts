@@ -417,10 +417,15 @@ export abstract class StepComponent implements OnInit, OnDestroy {
 
   protected hasValidInformationOrDetails(featurePart: FeaturePart, anInformation: WarningCreationData): boolean {
     if (!featurePart) { return false; }
-    const hasTypeDetails = featurePart.typeDetails.length > 0;
-    const languages = anInformation.warningParts.mandatoryLanguages;
-    const hasMandatoryLanguaguesFilled = languages.every(language => featurePart.information[language]);
-    return hasTypeDetails || hasMandatoryLanguaguesFilled;
+    const hasTypeDetails = (featurePart.typeDetails?.length ?? 0) > 0;
+    const languages = anInformation?.warningParts?.mandatoryLanguages ?? [];
+    // PISAC: todo idioma obligatorio configurado en la serie debe tener texto no vacío tras .trim(),
+    // sin que typeDetails permita omitir information-es ni otros idiomas obligatorios.
+    if (languages.length > 0) {
+      return languages.every(language => Boolean(featurePart.information?.[language]?.trim()));
+    }
+    const hasAnyInformation = Object.values(featurePart.information ?? {}).some(text => Boolean(text?.trim()));
+    return hasTypeDetails || hasAnyInformation;
   }
 
   protected checkFeatureParts(featureParts: FeaturePart[], anInformation: WarningCreationData): boolean {
@@ -455,6 +460,7 @@ const WARNING_BUSINESS_RULE_MESSAGES: Array<[string, string]> = [
   ['Replaced warning ids do not match rules', 'linked-warnings-invalid'],
   ['Parent warning ids do not match rules', 'linked-warnings-invalid'],
   ['Information and details are not filled for at least one feature part', 'part-without-information'],
+  ['At least one mandatory language is missing', 'mandatory-language-missing'],
   ['Warning must be in DRAFT or MODEL status', 'status-not-editable']
 ];
 

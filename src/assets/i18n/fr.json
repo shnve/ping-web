@@ -2133,6 +2133,7 @@
     "error.api.warning-rules.locality-not-in-serie": "L'une des localités n'appartient pas aux sous-zones de la série.",
     "error.api.warning-rules.linked-warnings-invalid": "L'un des avertissements liés (annulés, remplacés ou référencés) n'est pas valide pour cette série.",
     "error.api.warning-rules.part-without-information": "Chaque partie doit avoir une information ou des détails.",
+    "error.api.warning-rules.mandatory-language-missing": "Chaque partie doit inclure le texte dans toutes les langues obligatoires de la série.",
     "error.api.warning-rules.status-not-editable": "L'avertissement n'est plus un brouillon et ne peut pas être modifié.",
     "error.api.warning-current-status-invalid": "Accès public aux brouillons et modèles d'AN restreint",
     "error.api.georegulation-current-status-invalid": "Accès public aux brouillons de GR restreint",

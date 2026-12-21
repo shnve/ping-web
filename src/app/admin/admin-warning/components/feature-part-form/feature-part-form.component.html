@@ -2,7 +2,7 @@
 <!-- PISAC (F5.3): campos de la parte con etiqueta arriba y subtítulos de sección -->
 <form [formGroup]="form" class="feature-part-form">
   <div class="formgroup-inline" *ngIf="optionsWarningTypeDetails?.length > 0">
-    <div class="pisac-field pisac-field--required div-details" [ngClass]="{'error': !validFeaturePart}">
+    <div class="pisac-field pisac-field--required div-details" [ngClass]="{'error': !validFeaturePart && !featurePart?.typeDetails?.length}">
       <label for="typeDetails" translate>admin-warning.creation.labels.warning-type-details</label>
       <p-multiSelect inputId="typeDetails"
                   formControlName="typeDetails"
