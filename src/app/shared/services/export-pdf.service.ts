@@ -1202,7 +1202,6 @@ export class ExportPdfService {
   async exportWarningTableFromJsData(jsData: Array<Array<string>>, headers: Array<Array<string>>, pdfName: string, title: string, appliedFilters: string): Promise<void> {
     const logoDataUrl = await this.getLogoBase64();
     const pdf = new jsPDF('portrait', 'px', 'a4');
-    const totalPagesExp = '{total_pages_count_string}';
     const pageSize = pdf.internal.pageSize;
     const pageHeight = pageSize.getHeight();
     const pageWidth = pageSize.getWidth();
@@ -1271,7 +1270,7 @@ export class ExportPdfService {
       useCss: false,
       pageBreak: 'auto',
       showHead: 'everyPage',
-      didDrawPage: data => {
+      didDrawPage: () => {
 
         // footer
         // PING
@@ -1281,11 +1280,6 @@ export class ExportPdfService {
 
         const generatedDateTime = this.buildGeneratedDateTime();
         pdf.text(generatedDateTime, middleWidth, pageHeight - 20, { align: 'center' });
-
-        // pages number
-        const pagesNumbering = `${data.pageNumber}/${data.pageCount}`;
-        pdf.setFontSize(10);
-        pdf.text(pagesNumbering, middleWidth, pageHeight - 10, { align: 'center' });
       },
       margin: {
         top: 25,
@@ -1294,8 +1288,15 @@ export class ExportPdfService {
       }
     });
 
-    // Total page number
-    pdf.putTotalPages(totalPagesExp);
+    // PISAC (spec-006 H-8): `data.pageCount` (obsoleto en jspdf-autotable 3.x y retirado en 5.x) imprimía "2/2" en lugar de "2/7".
+    // Se numera al final, cuando ya se conoce el total, para que "n/total" quede centrado exactamente
+    // (con el marcador de putTotalPages el centrado se calcula sobre el ancho del marcador, no del número).
+    const totalPages = pdf.getNumberOfPages();
+    for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
+      pdf.setPage(pageNumber);
+      pdf.setFontSize(10);
+      pdf.text(`${pageNumber}/${totalPages}`, middleWidth, pageHeight - 10, { align: 'center' });
+    }
 
     // PISAC: 'dataurlnewwindow' deja una pestaña en blanco (Chrome/Edge bloquean abrir URLs data: en
     // una ventana nueva). Se abre el PDF como blob y, si el navegador bloquea la ventana, se descarga.
