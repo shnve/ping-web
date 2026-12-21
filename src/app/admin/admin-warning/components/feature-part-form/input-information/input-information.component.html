@@ -48,7 +48,7 @@
 </div>
 <div class="div-info">
   <div *ngFor="let lang of langs" class="lang-block"
-       [ngClass]="{'error': !validFeaturePart && (isMandatoryLanguage(lang) && containsNonEmptyInformation(lang))}">
+       [ngClass]="{'error': !validFeaturePart && isMandatoryLanguage(lang) && isMissingInformation(lang)}">
     <label class="lang-header" [attr.for]="'information-' + lang">
       <span class="lang-label">{{lang}}</span><span *ngIf="isMandatoryLanguage(lang)" class="form-asterisk">*</span>
     </label>

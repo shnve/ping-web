@@ -2135,6 +2135,7 @@
     "error.api.warning-rules.locality-not-in-serie": "One of the localities does not belong to the sub-areas of the serie.",
     "error.api.warning-rules.linked-warnings-invalid": "One of the linked warnings (cancelled, replaced or referenced) is not valid for this serie.",
     "error.api.warning-rules.part-without-information": "Each part must have information or details.",
+    "error.api.warning-rules.mandatory-language-missing": "Each part must include text in all mandatory languages of the series.",
     "error.api.warning-rules.status-not-editable": "The warning is no longer a draft and cannot be modified.",
     "error.api.cannot-create-warning-model": "Unable to create the model warning",
     "error.api.cannot-update-warning-model": "Unable to update the model warning",
