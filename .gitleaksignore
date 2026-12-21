@@ -3,3 +3,6 @@
 # Se excluyen solo estas dos huellas exactas (commit:archivo:regla:línea) sin desactivar la regla jwt ni excluir rutas.
 47b1d24d37fec7111cfb0750cb8563906947482e:src/app/auth/auth.service.spec.ts:jwt:17
 47b1d24d37fec7111cfb0750cb8563906947482e:src/app/auth/auth.service.spec.ts:jwt:18
+
+# Falso positivo en test unitario (spec-003): valor simulado en localStorage.setItem
+6ddf182a4f4ca07d03b51722b742279882fb1e40:src/app/auth/auth.service.spec.ts:generic-api-key:120
