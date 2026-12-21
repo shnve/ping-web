@@ -36,6 +36,7 @@ module.exports = function (config) {
           '--no-sandbox',
           '--headless',
           '--disable-gpu',
+          '--disable-dev-shm-usage',
           '--disable-web-security',
           '--remote-debugging-port=9222',
           '--disable-features=NetworkService'

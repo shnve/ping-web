@@ -1,0 +1,5 @@
+# PISAC (spec-007 V11-19): 2 JWT RS256 de prueba expirados en julio de 2021 (localhost:8082/auth/realms/ping-pro),
+# presentes únicamente en el commit inicial heredado del SHOM (47b1d24) y eliminados del código activo en spec-003 (6ddf182).
+# Se excluyen solo estas dos huellas exactas (commit:archivo:regla:línea) sin desactivar la regla jwt ni excluir rutas.
+47b1d24d37fec7111cfb0750cb8563906947482e:src/app/auth/auth.service.spec.ts:jwt:17
+47b1d24d37fec7111cfb0750cb8563906947482e:src/app/auth/auth.service.spec.ts:jwt:18
