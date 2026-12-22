@@ -46,6 +46,7 @@ import { SubAreaDetailsComponent } from './pages/sub-area/sub-area-details/sub-a
 import { SubAreaFormComponent } from './pages/sub-area/sub-area-form/sub-area-form.component';
 import { SubAreaListComponent } from './pages/sub-area/sub-area-list/sub-area-list.component';
 import { CartographyManagementComponent } from './pages/cartography/cartography-management.component';
+import { DistributionRecipientManagementComponent } from './pages/distribution-recipient/distribution-recipient-management.component';
 import { SecomGovernanceComponent } from './pages/secom-governance/secom-governance.component';
 
 
@@ -92,7 +93,8 @@ import { SecomGovernanceComponent } from './pages/secom-governance/secom-governa
     ViewGeometryComponent,
     MaritimeServiceFilterComponent,
     CartographyManagementComponent,
-    SecomGovernanceComponent
+    SecomGovernanceComponent,
+    DistributionRecipientManagementComponent
   ],
   imports: [
     SharedModule,

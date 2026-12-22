@@ -28,6 +28,7 @@ import { SubAreaCreationComponent } from './pages/sub-area/sub-area-creation/sub
 import { SubAreaDetailsComponent } from './pages/sub-area/sub-area-details/sub-area-details.component';
 import { SubAreaListComponent } from './pages/sub-area/sub-area-list/sub-area-list.component';
 import { CartographyManagementComponent } from './pages/cartography/cartography-management.component';
+import { DistributionRecipientManagementComponent } from './pages/distribution-recipient/distribution-recipient-management.component';
 import { SecomGovernanceComponent } from './pages/secom-governance/secom-governance.component';
 
 const routes = [
@@ -396,6 +397,24 @@ const routes = [
       {
         path: '',
         component: SecomGovernanceComponent,
+        data: {
+          breadcrumb: undefined
+        }
+      }
+    ]
+  },
+  // PISAC (spec-009): gestion de destinatarios de distribucion automatica por correo exclusiva para functional-admin
+  {
+    path: 'distribution-recipients',
+    component: AdminComponent,
+    canActivate: [FunctionalAdminGuard],
+    data: {
+      breadcrumb: 'menu.admin.distribution-recipients'
+    },
+    children: [
+      {
+        path: '',
+        component: DistributionRecipientManagementComponent,
         data: {
           breadcrumb: undefined
         }

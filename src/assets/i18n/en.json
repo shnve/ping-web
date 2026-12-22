@@ -172,6 +172,7 @@
       "static-sections": "Static sections",
       "cartography": "Cartography (GeoPDF / TIFF)",
       "s124-secom": "S-124 / SECOM Governance",
+      "distribution-recipients": "Email distribution",
       "data-services": "Data services"
     },
     "home": "Home",
@@ -214,6 +215,7 @@
       "static-section": "Static sections list",
       "cartography": "Cartography Management (GeoPDF / TIFF)",
       "s124-secom": "S-124 / SECOM Cryptographic Governance",
+      "distribution-recipients": "Automated Email Distribution (English PDF / S-124)",
       "contributions": "Contributions",
       "new-contribution": "New contribution",
       "service-contribution": "{{service}} contributions",
@@ -3909,6 +3911,98 @@
       "keystore-invalid-detail": "The active certificate keystore has missing aliases, invalid keys, or expired certificates. No existing packages were modified.",
       "forbidden-detail": "You do not hold functional administrator privileges to perform this operation.",
       "resign-generic-error-detail": "An error occurred while processing the bulk S-124 re-signing. Please check certificate status and the audit log."
+    }
+  },
+  "distribution-recipients": {
+    "title": "Automated Email Distribution (English PDF / S-124)",
+    "subtitle": "Manage external agencies and institutions subscribed to automated English PDF bulletins and S-124 Exchange Sets upon publication or cancellation of in-force warnings and notices.",
+    "card": {
+      "title": "Configured recipients",
+      "subtitle": "Each active recipient receives an individual email in English with the attachments matching their subscribed series."
+    },
+    "actions": {
+      "refresh": "Refresh",
+      "create": "New recipient",
+      "edit": "Edit recipient",
+      "delete": "Delete recipient",
+      "activate": "Enable delivery",
+      "deactivate": "Pause delivery",
+      "apply-search": "Search",
+      "clear-filters": "Clear",
+      "cancel": "Cancel",
+      "save": "Save recipient"
+    },
+    "filters": {
+      "search-label": "Search institution or email",
+      "search-placeholder": "E.g. NAVAREA IV, contact@agency.org...",
+      "status-label": "Status",
+      "format-label": "Delivery format",
+      "all-statuses": "All statuses",
+      "all-formats": "All formats"
+    },
+    "formats": {
+      "PDF": "PDF only (EN)",
+      "S124": "S-124 only (.ZIP EN)",
+      "BOTH": "Both (PDF + S-124 EN)"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "series-badge": {
+      "s124-and-pdf": "S-124 + PDF",
+      "pdf-only": "PDF only",
+      "s124-short": "S-124/PDF",
+      "pdf-short": "PDF"
+    },
+    "table": {
+      "name": "Institution / Recipient",
+      "email": "Email address",
+      "series": "Subscribed series",
+      "format": "Format",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No automated distribution recipients match the selected filters."
+    },
+    "dialog": {
+      "create-title": "Register automated distribution recipient",
+      "edit-title": "Edit automated distribution recipient"
+    },
+    "form": {
+      "name-label": "Institution or person name",
+      "name-placeholder": "E.g. NAVAREA IV Coordinator / US NGA",
+      "email-label": "Destination email address",
+      "email-placeholder": "navsafety@agency.org",
+      "series-label": "Subscribed series",
+      "series-placeholder": "Select one or more series",
+      "format-label": "Attachment format (English)",
+      "active-label": "Active recipient for automated deliveries",
+      "english-attachments-note": "Emails and attachments (PDF bulletin and S-124 .ZIP package) are always generated in English (EN). Upon cancellation, the official English cancellation PDF bulletin is attached.",
+      "both-mixed-note": "You selected 'Both' including series that do not produce S-124 (Notices to Mariners): for those series, only the English PDF bulletin will be sent automatically."
+    },
+    "confirm-delete": {
+      "header": "Confirm recipient deletion",
+      "message": "Do you want to permanently remove '{{name}}' ({{email}}) from automated email distribution?",
+      "accept": "Yes, delete",
+      "reject": "Cancel"
+    },
+    "messages": {
+      "error-summary": "Email distribution",
+      "success-summary": "Email distribution",
+      "load-error": "Unable to load distribution recipients.",
+      "series-load-error": "Unable to retrieve available series.",
+      "created-detail": "Automated distribution recipient registered successfully.",
+      "updated-detail": "Distribution recipient updated successfully.",
+      "activated-detail": "Automated deliveries enabled for recipient.",
+      "deactivated-detail": "Automated deliveries paused for recipient.",
+      "deleted-detail": "Distribution recipient deleted successfully.",
+      "email-duplicate": "A recipient with that email address is already registered.",
+      "s124-unsupported": "Cannot select 'S-124 only' because none of the chosen series generates English S-124 packages. Choose 'PDF only' or 'Both', or include an S-124 series.",
+      "email-invalid": "Please enter a valid email address.",
+      "series-required": "Please select at least one series.",
+      "name-required": "Please enter the institution or recipient name (max. 200 characters).",
+      "not-found": "The requested recipient no longer exists.",
+      "save-generic-error": "Unable to complete the operation on the recipient. Please verify the fields and try again."
     }
   }
 }

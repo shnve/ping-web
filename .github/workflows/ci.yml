@@ -79,6 +79,7 @@ jobs:
             --include='src/app/components/pages/redirect-after-authentication/redirect-after-authentication.component.spec.ts' \
             --include='src/app/admin/components/reset-password/reset-password.component.spec.ts' \
             --include='src/app/admin/pages/secom-governance/secom-governance.component.spec.ts' \
+            --include='src/app/admin/pages/distribution-recipient/distribution-recipient-management.component.spec.ts' \
             --include='src/app/shared/pipes/safe-html.pipe.spec.ts' \
             --include='src/app/shared/services/eventsource.service.spec.ts' \
             --include='src/app/shared/services/export-pdf.service.spec.ts' \

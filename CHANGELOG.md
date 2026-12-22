@@ -15,10 +15,11 @@
 
 ### Gobernanza Criptográfica OHI S-124 / SECOM y Flujo Operativo
 - **Consola administrativa S-124 / SECOM (`spec-005`):** nueva vista `/administration/s124-secom` (exclusiva para `functional-admin`) para inspección del estado de vigencia de los certificados X.509 activos (S-100 y SECOM), ejecución supervisada de re-firma masiva de advertencias publicadas en vigencia y consulta paginada/filtrada de la bitácora criptográfica OHI.
+- **Consola administrativa de distribución automática por correo (`spec-009`):** nueva vista `/administration/distribution-recipients` protegida con `FunctionalAdminGuard` para administración CRUD de destinatarios institucionales externos, filtrado por estado/formato, validación reactiva de elegibilidad S-124 en inglés por serie (`S-124 + PDF` vs `Solo PDF`) y cobertura bilingüe `es`/`en`.
 - **Validación de idiomas obligatorios en edición de avisos:** exigencia estricta de texto no vacío tras `.trim()` para todos los idiomas obligatorios configurados en la serie (`mandatoryLanguages`) en el Paso 1 del asistente, corrigiendo el resaltado visual de error cuando se seleccionan `typeDetails` sin texto descriptivo.
 
 ### Parches CVE, Compilación y DevSecOps
-- **Actualización de dependencias de seguridad (`spec-006`):** actualización de `dompurify` (`3.3.2`), `jspdf` (`4.2.0`), `lodash-es` (`4.18.1`) y `maplibre-gl` (`5.24.1`), manteniendo compilación de producción endurecida sin *source maps* (`--source-map=false`).
+- **Actualización de dependencias de seguridad (`spec-006`):** actualización de `dompurify` (`3.5.2`), `jspdf` (`4.2.1`), `jspdf-autotable` (`5.0.9`), `lodash-es` (`4.18.1`) y `maplibre-gl` (`5.24.1`), manteniendo compilación de producción endurecida sin *source maps* (`--source-map=false`).
 - **Versionado y *cache-busting* de traducciones (`spec-008`):** actualización de `version` en `package.json` a `1.1.0`, renovando automáticamente el parámetro `?v=1.1.0` de los diccionarios `/assets/i18n/{es,en}.json` en producción.
 - **Integración continua y SBOM (`spec-007`):** flujo `.github/workflows/ci.yml` con escaneo `gitleaks` (`v8.24.2`), validación ESLint (`ng lint`), ejecución headless Karma/Chrome, verificación automática de `0` archivos `.map` en `dist/ping-web/browser` y generación de **SBOM CycloneDX 1.6** (`bom.json`).
 
