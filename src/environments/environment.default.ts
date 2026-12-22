@@ -350,6 +350,11 @@ export const environment = {
       resignPublished: 'secom/resign-published',
       signatureAudit: 'secom/signature-audit'
     },
+    // PISAC (spec-009): endpoints CRUD de destinatarios de distribucion automatica por correo (PDF / S-124 en ingles)
+    distributionRecipients: {
+      root: 'distribution-recipients',
+      eligibleSeries: 'distribution-recipients/eligible-series'
+    },
     surveys: {
       tableView: 'surveys',
       createOrUpdateDeposit: 'surveys/deposit',

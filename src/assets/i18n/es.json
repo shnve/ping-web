@@ -172,6 +172,7 @@
       "static-sections": "Secciones estáticas",
       "cartography": "Cartografía (GeoPDF / TIFF)",
       "s124-secom": "Gobernanza S-124 / SECOM",
+      "distribution-recipients": "Distribución por correo",
       "data-services": "Servicios de datos"
     },
     "home": "Inicio",
@@ -214,6 +215,7 @@
       "static-section": "Lista de secciones estáticas",
       "cartography": "Gestión de Cartografía (GeoPDF / TIFF)",
       "s124-secom": "Gobernanza Criptográfica S-124 / SECOM",
+      "distribution-recipients": "Distribución Automática por Correo (PDF / S-124 EN)",
       "contributions": "Contribuciones",
       "new-contribution": "Nueva contribución",
       "service-contribution": "Contribuciones de {{service}}",
@@ -3918,6 +3920,98 @@
       "keystore-invalid-detail": "El almacén de certificados activo presenta alias faltantes, llaves inválidas o certificados vencidos. No se modificó ningún paquete existente.",
       "forbidden-detail": "No cuenta con privilegios de administrador funcional para ejecutar esta operación.",
       "resign-generic-error-detail": "Ocurrió un error al procesar la re-firma masiva S-124. Verifique el estado de los certificados y la bitácora."
+    }
+  },
+  "distribution-recipients": {
+    "title": "Distribución Automática por Correo (PDF / S-124 en Inglés)",
+    "subtitle": "Gestión de organismos e instituciones suscritos al envío automático de boletines PDF y paquetes S-124 en inglés al publicar o cancelar avisos y advertencias en vigencia.",
+    "card": {
+      "title": "Destinatarios configurados",
+      "subtitle": "Cada destinatario activo recibe un correo individual en inglés con los adjuntos correspondientes a las series suscritas."
+    },
+    "actions": {
+      "refresh": "Actualizar",
+      "create": "Nuevo destinatario",
+      "edit": "Editar destinatario",
+      "delete": "Eliminar destinatario",
+      "activate": "Activar envíos",
+      "deactivate": "Pausar envíos",
+      "apply-search": "Buscar",
+      "clear-filters": "Limpiar",
+      "cancel": "Cancelar",
+      "save": "Guardar destinatario"
+    },
+    "filters": {
+      "search-label": "Buscar institución o correo",
+      "search-placeholder": "Ej. NAVAREA IV, correo@institucion.org...",
+      "status-label": "Estado",
+      "format-label": "Formato de entrega",
+      "all-statuses": "Todos los estados",
+      "all-formats": "Todos los formatos"
+    },
+    "formats": {
+      "PDF": "Solo PDF (EN)",
+      "S124": "Solo S-124 (.ZIP EN)",
+      "BOTH": "Ambos (PDF + S-124 EN)"
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "series-badge": {
+      "s124-and-pdf": "S-124 + PDF",
+      "pdf-only": "Solo PDF",
+      "s124-short": "S-124/PDF",
+      "pdf-short": "PDF"
+    },
+    "table": {
+      "name": "Institución / Destinatario",
+      "email": "Correo electrónico",
+      "series": "Series suscritas",
+      "format": "Formato",
+      "status": "Estado",
+      "actions": "Acciones",
+      "empty": "No hay destinatarios de distribución automática registrados para los filtros seleccionados."
+    },
+    "dialog": {
+      "create-title": "Registrar destinatario de distribución automática",
+      "edit-title": "Editar destinatario de distribución automática"
+    },
+    "form": {
+      "name-label": "Nombre de la institución o persona",
+      "name-placeholder": "Ej. Coordinador NAVAREA IV / US NGA",
+      "email-label": "Correo electrónico de destino",
+      "email-placeholder": "navsafety@institucion.org",
+      "series-label": "Series suscritas",
+      "series-placeholder": "Seleccione una o más series",
+      "format-label": "Formato de adjuntos (en inglés)",
+      "active-label": "Destinatario activo para envíos automáticos",
+      "english-attachments-note": "Los correos y adjuntos (boletín PDF y paquete S-124 .ZIP) se generan siempre en inglés (EN). En anulaciones/cancelaciones se adjunta el boletín PDF oficial de cancelación.",
+      "both-mixed-note": "Ha seleccionado «Ambos» incluyendo series que no generan S-124 (Avisos a los Navegantes): en dichas series se enviará automáticamente solo el boletín PDF en inglés."
+    },
+    "confirm-delete": {
+      "header": "Confirmar eliminación de destinatario",
+      "message": "¿Desea eliminar permanentemente a «{{name}}» ({{email}}) de la distribución automática por correo?",
+      "accept": "Sí, eliminar",
+      "reject": "Cancelar"
+    },
+    "messages": {
+      "error-summary": "Distribución por correo",
+      "success-summary": "Distribución por correo",
+      "load-error": "No se pudo cargar el listado de destinatarios de distribución.",
+      "series-load-error": "No se pudieron consultar las series disponibles.",
+      "created-detail": "Destinatario de distribución automática registrado correctamente.",
+      "updated-detail": "Destinatario actualizado correctamente.",
+      "activated-detail": "Envíos automáticos activados para el destinatario.",
+      "deactivated-detail": "Envíos automáticos pausados para el destinatario.",
+      "deleted-detail": "Destinatario eliminado correctamente.",
+      "email-duplicate": "Ya existe un destinatario registrado con ese correo electrónico.",
+      "s124-unsupported": "No se puede seleccionar «Solo S-124» porque ninguna de las series elegidas genera paquetes S-124 en inglés. Elija «Solo PDF» o «Ambos», o incluya una serie S-124.",
+      "email-invalid": "Ingrese una dirección de correo electrónico válida.",
+      "series-required": "Debe seleccionar al menos una serie.",
+      "name-required": "Ingrese el nombre de la institución o destinatario (máx. 200 caracteres).",
+      "not-found": "El destinatario solicitado ya no existe.",
+      "save-generic-error": "No se pudo procesar la operación sobre el destinatario. Verifique los datos e intente nuevamente."
     }
   }
 }

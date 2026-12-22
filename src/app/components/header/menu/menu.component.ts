@@ -349,7 +349,8 @@ export class MenuComponent implements OnInit, OnChangeLang {
         item('menu.nav.static-logos', 'pi pi-image', '/administration/static-logo'),
         item('menu.nav.static-sections', 'pi pi-clone', '/administration/static-section'),
         item('menu.nav.cartography', 'pi pi-map', '/administration/cartographie'),
-        item('menu.nav.s124-secom', 'pi pi-shield', '/administration/s124-secom')
+        item('menu.nav.s124-secom', 'pi pi-shield', '/administration/s124-secom'),
+        item('menu.nav.distribution-recipients', 'pi pi-envelope', '/administration/distribution-recipients')
       );
     }
 
