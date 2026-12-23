@@ -8,7 +8,10 @@ import { MapMaritimeEntity } from '@app/models/maritime-entity.model';
 import { PermissionsProvider } from '@app/privileges/permissions-provider';
 import { MaritimeEntitiesService } from '@app/services/maritime-entities.service';
 import { GeometryType } from '@app/sig/utils/geometry';
+import { environment } from '@env/environment';
 import { MockProvider } from 'ng-mocks';
+import { containsCoordinate } from 'ol/extent';
+import { fromLonLat } from 'ol/proj';
 import { Observable, of } from 'rxjs';
 import { DetailsMapComponent } from './details-map.component';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
@@ -136,6 +139,27 @@ describe('DetailsMapComponent', () => {
     // Then
     expect(spyComponentLoadMapMaritimeEntities).toHaveBeenCalledTimes(0);
     done();
+  });
+
+  it('should configure minZoom 5.5 and showFullExtent in DetailsMapComponent to display Isla de Aves and mainland coast', () => {
+    component['createCarto']([]);
+
+    const olMap = component.map.olMap;
+    const view = olMap.getView();
+    expect(view.getMinZoom()).toBe(5.5);
+
+    const islaDeAves3857 = fromLonLat([-63.62, 15.67], 'EPSG:3857');
+    const costaFirme3857 = fromLonLat([-66.93, 10.60], 'EPSG:3857');
+
+    olMap.setSize([400, 500]);
+    view.setCenter(islaDeAves3857);
+    view.setZoom(environment.carto.minZoom);
+    (view as any).resolveConstraints?.(0);
+
+    expect(view.getZoom()).toBeLessThan(6.0);
+    const modalExtent = view.calculateExtent(olMap.getSize());
+    expect(containsCoordinate(modalExtent, islaDeAves3857)).toBeTrue();
+    expect(containsCoordinate(modalExtent, costaFirme3857)).toBeTrue();
   });
 
 });

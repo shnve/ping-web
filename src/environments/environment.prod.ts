@@ -31,7 +31,7 @@ export const environment = {
     westAfricaRasterMarineId: 'pisac_shn:cartografia_ve',
     defaultCenter: [-65.47, 12.40],
     defaultZoom: 7.2,
-    minZoom: 7.2,
+    minZoom: 5.5,
     band2Extent: [-76.02, 5.82, -54.92, 20.70],
     localWmsUrl: `${origin}/geoserver/pisac_shn/wms`,
     layerRegionalEsequiba: 'pisac_shn:VE300700',

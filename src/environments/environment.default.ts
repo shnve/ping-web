@@ -47,7 +47,8 @@ export const environment = {
     defaultCenter: [-65.47, 12.40],
     projection: 'EPSG:3857',
     defaultZoom: 7.2,
-    minZoom: 7.2,
+    // PISAC: permite zoom-out suficiente para visualizar Isla de Aves (~15.67°N, 63.62°W) junto con costa firme
+    minZoom: 5.5,
     band2Extent: [-76.02, 5.82, -54.92, 20.70],
     defaultRadiusForPointExtent: 16,
     baseLayerId: 'XXXX',

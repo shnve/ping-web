@@ -23,7 +23,9 @@ import { MockComponent, MockProvider } from 'ng-mocks';
 import { Overlay } from 'ol';
 import { default as OlMap } from 'ol/Map';
 import MapBrowserEvent from 'ol/MapBrowserEvent';
+import { containsCoordinate } from 'ol/extent';
 import Point from 'ol/geom/Point';
+import { fromLonLat } from 'ol/proj';
 import { Observable, of } from 'rxjs';
 import { georegulationServiceProvider } from '../../../georegulation/providers/georegulation.service.provider';
 import { PopoverComponent } from '../popover/popover.component';
@@ -491,5 +493,33 @@ describe('MapComponent', () => {
     expect(component.showDetectionData).toBeFalse();
     expect(component['detectionFeatures']).toEqual([]);
     done();
+  });
+
+  it('should configure minZoom 5.5 and showFullExtent to allow zoom-out showing Isla de Aves and mainland coast together', () => {
+    component.popover = true;
+    fixture.detectChanges();
+    component.popoverComponent.element = { nativeElement: document.createElement('div') };
+
+    component.createCarto([]);
+
+    const olMap = component.map.olMap as OlMap;
+    const view = olMap.getView();
+    expect(environment.carto.defaultZoom).toBe(7.2);
+    expect(environment.carto.minZoom).toBe(5.5);
+    expect(view.getMinZoom()).toBe(5.5);
+
+    const islaDeAves3857 = fromLonLat([-63.62, 15.67], 'EPSG:3857');
+    const costaFirme3857 = fromLonLat([-66.93, 10.60], 'EPSG:3857');
+
+    // Viewport panoramico Full HD (donde showFullExtent=false bloqueaba el zoom-out en ~7.00)
+    olMap.setSize([1920, 900]);
+    view.setCenter(islaDeAves3857);
+    view.setZoom(environment.carto.minZoom);
+    (view as any).resolveConstraints?.(0);
+
+    expect(view.getZoom()).toBeLessThan(6.5);
+    const fhdExtent = view.calculateExtent([1920, 900]);
+    expect(containsCoordinate(fhdExtent, islaDeAves3857)).toBeTrue();
+    expect(containsCoordinate(fhdExtent, costaFirme3857)).toBeTrue();
   });
 });
