@@ -123,4 +123,26 @@ describe('InputInformationComponent', () => {
 
     expect(langBlocks[0].classList.contains('error')).toBeFalse();
   });
+
+  it('should insert singular and plural affected nautical charts in ES and EN', () => {
+    component.partIndex = 0;
+    component.information = { es: '', en: '' };
+
+    component.affectedChartsText = 'VE-100';
+    component.addAffectedCharts('es');
+    component.addAffectedCharts('en');
+
+    expect(component.information.es).toContain('Carta náutica afectada: VE-100.');
+    expect(component.information.en).toContain('Affected nautical chart: VE-100.');
+    expect(component.addInformationButtonStatuses).toContain('affectedCharts-es-0');
+    expect(component.addInformationButtonStatuses).toContain('affectedCharts-en-0');
+
+    component.information = { es: '', en: '' };
+    component.affectedChartsText = 'VE-100, VE-301';
+    component.addAffectedCharts('es');
+    component.addAffectedCharts('en');
+
+    expect(component.information.es).toContain('Cartas náuticas afectadas: VE-100, VE-301.');
+    expect(component.information.en).toContain('Affected nautical charts: VE-100, VE-301.');
+  });
 });
