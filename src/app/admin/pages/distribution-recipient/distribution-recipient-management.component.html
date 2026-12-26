@@ -1,0 +1,313 @@
+<div class="distribution-recipients-page" *ngIf="isFunctionalAdmin">
+  <p-confirmDialog key="distributionDeleteConfirm"></p-confirmDialog>
+
+  <pisac-page-header variant="light"
+                     icon="pi pi-envelope"
+                     title="distribution-recipients.title"
+                     subtitle="distribution-recipients.subtitle">
+    <button actions
+            pButton
+            type="button"
+            class="p-button-outlined mr-2"
+            data-testid="refresh-recipients-btn"
+            [disabled]="isLoading || isSaving"
+            [label]="'distribution-recipients.actions.refresh' | translate"
+            icon="pi pi-refresh"
+            (click)="reloadTable()">
+    </button>
+    <button actions
+            pButton
+            type="button"
+            data-testid="new-recipient-btn"
+            [disabled]="isSaving"
+            [label]="'distribution-recipients.actions.create' | translate"
+            icon="pi pi-plus"
+            (click)="openCreateDialog()">
+    </button>
+  </pisac-page-header>
+
+  <pisac-card icon="pi pi-send"
+              title="distribution-recipients.card.title"
+              subtitle="distribution-recipients.card.subtitle">
+    <!-- BARRA DE FILTROS -->
+    <div class="filters-bar">
+      <div class="filters-bar__field filters-bar__field--search">
+        <label for="distSearchInput">{{ 'distribution-recipients.filters.search-label' | translate }}</label>
+        <span class="p-input-icon-left w-full">
+          <i class="pi pi-search"></i>
+          <input id="distSearchInput"
+                 pInputText
+                 type="text"
+                 class="w-full"
+                 data-testid="search-recipients-input"
+                 [(ngModel)]="searchQuery"
+                 [placeholder]="'distribution-recipients.filters.search-placeholder' | translate"
+                 (keyup.enter)="onFilterChange()" />
+        </span>
+      </div>
+
+      <div class="filters-bar__field">
+        <label for="distStatusFilter">{{ 'distribution-recipients.filters.status-label' | translate }}</label>
+        <p-dropdown inputId="distStatusFilter"
+                    [options]="activeFilterOptions"
+                    optionValue="value"
+                    [(ngModel)]="selectedActiveFilter"
+                    (onChange)="onFilterChange()">
+          <ng-template pTemplate="selectedItem" let-opt>
+            <span *ngIf="opt">{{ opt.labelKey | translate }}</span>
+          </ng-template>
+          <ng-template pTemplate="item" let-opt>
+            <span>{{ opt.labelKey | translate }}</span>
+          </ng-template>
+        </p-dropdown>
+      </div>
+
+      <div class="filters-bar__field">
+        <label for="distFormatFilter">{{ 'distribution-recipients.filters.format-label' | translate }}</label>
+        <p-dropdown inputId="distFormatFilter"
+                    [options]="formatFilterOptions"
+                    optionValue="value"
+                    [(ngModel)]="selectedFormatFilter"
+                    (onChange)="onFilterChange()">
+          <ng-template pTemplate="selectedItem" let-opt>
+            <span *ngIf="opt">{{ opt.labelKey | translate }}</span>
+          </ng-template>
+          <ng-template pTemplate="item" let-opt>
+            <span>{{ opt.labelKey | translate }}</span>
+          </ng-template>
+        </p-dropdown>
+      </div>
+
+      <div class="filters-bar__actions">
+        <button pButton
+                type="button"
+                class="p-button-outlined"
+                icon="pi pi-search"
+                [label]="'distribution-recipients.actions.apply-search' | translate"
+                (click)="onFilterChange()">
+        </button>
+        <button pButton
+                type="button"
+                class="p-button-text"
+                icon="pi pi-filter-slash"
+                [label]="'distribution-recipients.actions.clear-filters' | translate"
+                (click)="clearFilters()">
+        </button>
+      </div>
+    </div>
+
+    <!-- TABLA DE DESTINATARIOS -->
+    <p-table [value]="recipientsPage?.content || []"
+             [loading]="isLoading"
+             [rowTrackBy]="trackByRecipientId"
+             responsiveLayout="scroll"
+             styleClass="p-datatable-sm p-datatable-striped">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>{{ 'distribution-recipients.table.name' | translate }}</th>
+          <th>{{ 'distribution-recipients.table.email' | translate }}</th>
+          <th>{{ 'distribution-recipients.table.series' | translate }}</th>
+          <th>{{ 'distribution-recipients.table.format' | translate }}</th>
+          <th>{{ 'distribution-recipients.table.status' | translate }}</th>
+          <th class="actions-col">{{ 'distribution-recipients.table.actions' | translate }}</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-recipient>
+        <tr data-testid="recipient-row">
+          <td>
+            <strong class="recipient-name">{{ recipient.name }}</strong>
+          </td>
+          <td>
+            <code>{{ recipient.email }}</code>
+          </td>
+          <td>
+            <div class="series-chips">
+              <span class="serie-chip"
+                    [class.serie-chip--s124]="serie.englishS124Capable"
+                    *ngFor="let serie of recipient.series">
+                {{ serie.name }}
+                <small>({{ (serie.englishS124Capable ? 'distribution-recipients.series-badge.s124-short' : 'distribution-recipients.series-badge.pdf-short') | translate }})</small>
+              </span>
+            </div>
+          </td>
+          <td>
+            <p-tag [severity]="getFormatSeverity(recipient.deliveryFormat)"
+                   [value]="('distribution-recipients.formats.' + recipient.deliveryFormat) | translate">
+            </p-tag>
+          </td>
+          <td>
+            <p-tag [severity]="recipient.active ? 'success' : 'warning'"
+                   [value]="(recipient.active ? 'distribution-recipients.status.active' : 'distribution-recipients.status.inactive') | translate">
+            </p-tag>
+          </td>
+          <td class="actions-col">
+            <button pButton
+                    type="button"
+                    class="p-button-rounded p-button-text"
+                    data-testid="toggle-active-btn"
+                    [disabled]="isSaving"
+                    [icon]="recipient.active ? 'pi pi-pause' : 'pi pi-play'"
+                    [pTooltip]="(recipient.active ? 'distribution-recipients.actions.deactivate' : 'distribution-recipients.actions.activate') | translate"
+                    (click)="toggleRecipientActive(recipient)">
+            </button>
+            <button pButton
+                    type="button"
+                    class="p-button-rounded p-button-text"
+                    data-testid="edit-recipient-btn"
+                    [disabled]="isSaving"
+                    icon="pi pi-pencil"
+                    [pTooltip]="'distribution-recipients.actions.edit' | translate"
+                    (click)="openEditDialog(recipient)">
+            </button>
+            <button pButton
+                    type="button"
+                    class="p-button-rounded p-button-text p-button-danger"
+                    data-testid="delete-recipient-btn"
+                    [disabled]="isSaving"
+                    icon="pi pi-trash"
+                    [pTooltip]="'distribution-recipients.actions.delete' | translate"
+                    (click)="confirmDelete(recipient)">
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="empty-message">
+            {{ 'distribution-recipients.table.empty' | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <app-ping-paginator *ngIf="recipientsPage && recipientsPage.totalElements > 0"
+                        [page]="recipientsPage"
+                        [currentPage]="currentPage"
+                        [currentSize]="currentSize"
+                        (changePage)="onPageChange($event)">
+    </app-ping-paginator>
+  </pisac-card>
+
+  <!-- DIÁLOGO MODAL CREAR / EDITAR -->
+  <p-dialog [(visible)]="dialogVisible"
+            [modal]="true"
+            [draggable]="false"
+            [resizable]="false"
+            styleClass="recipient-dialog"
+            [breakpoints]="{ '960px': '90vw', '640px': '96vw' }"
+            [style]="{ width: 'min(760px, 95vw)', maxWidth: '95vw' }"
+            [header]="(editingRecipient ? 'distribution-recipients.dialog.edit-title' : 'distribution-recipients.dialog.create-title') | translate">
+    <form [formGroup]="recipientForm" (ngSubmit)="submitDialog()" class="recipient-form">
+      <div class="recipient-form__row">
+        <div class="recipient-form__field">
+          <label for="recipientNameInput">{{ 'distribution-recipients.form.name-label' | translate }} *</label>
+          <input id="recipientNameInput"
+                 pInputText
+                 type="text"
+                 data-testid="recipient-name-input"
+                 formControlName="name"
+                 [placeholder]="'distribution-recipients.form.name-placeholder' | translate" />
+          <small class="form-error"
+                 *ngIf="recipientForm.get('name')?.touched && recipientForm.get('name')?.invalid">
+            {{ 'distribution-recipients.messages.name-required' | translate }}
+          </small>
+        </div>
+
+        <div class="recipient-form__field">
+          <label for="recipientEmailInput">{{ 'distribution-recipients.form.email-label' | translate }} *</label>
+          <input id="recipientEmailInput"
+                 pInputText
+                 type="email"
+                 data-testid="recipient-email-input"
+                 formControlName="email"
+                 [placeholder]="'distribution-recipients.form.email-placeholder' | translate" />
+          <small class="form-error"
+                 *ngIf="recipientForm.get('email')?.touched && recipientForm.get('email')?.invalid">
+            {{ 'distribution-recipients.messages.email-invalid' | translate }}
+          </small>
+        </div>
+      </div>
+
+      <div class="recipient-form__field">
+        <label for="recipientSeriesSelect">{{ 'distribution-recipients.form.series-label' | translate }} *</label>
+        <p-multiSelect inputId="recipientSeriesSelect"
+                       data-testid="recipient-series-select"
+                       formControlName="serieIds"
+                       [options]="serieDropdownItems"
+                       optionLabel="displayLabel"
+                       optionValue="id"
+                       display="chip"
+                       appendTo="body"
+                       styleClass="w-full"
+                       [placeholder]="'distribution-recipients.form.series-placeholder' | translate">
+        </p-multiSelect>
+        <small class="form-error"
+               *ngIf="recipientForm.get('serieIds')?.touched && recipientForm.get('serieIds')?.invalid">
+          {{ 'distribution-recipients.messages.series-required' | translate }}
+        </small>
+      </div>
+
+      <div class="recipient-form__field">
+        <label for="recipientFormatSelect">{{ 'distribution-recipients.form.format-label' | translate }} *</label>
+        <p-dropdown inputId="recipientFormatSelect"
+                    data-testid="recipient-format-select"
+                    formControlName="deliveryFormat"
+                    [options]="deliveryFormatOptions"
+                    optionValue="value"
+                    appendTo="body"
+                    styleClass="w-full">
+          <ng-template pTemplate="selectedItem" let-opt>
+            <span *ngIf="opt">{{ opt.labelKey | translate }}</span>
+          </ng-template>
+          <ng-template pTemplate="item" let-opt>
+            <span>{{ opt.labelKey | translate }}</span>
+          </ng-template>
+        </p-dropdown>
+        <small class="form-hint">{{ 'distribution-recipients.form.english-attachments-note' | translate }}</small>
+      </div>
+
+      <!-- ALERTA DE BLOQUEO S-124 PURO SIN SERIES ELEGIBLES -->
+      <div class="form-notice form-notice--error"
+           data-testid="s124-unsupported-alert"
+           *ngIf="hasS124UnsupportedSelectionError()">
+        <i class="pi pi-times-circle" aria-hidden="true"></i>
+        <span>{{ 'distribution-recipients.messages.s124-unsupported' | translate }}</span>
+      </div>
+
+      <!-- NOTA INFORMATIVA CUANDO 'BOTH' MEZCLA SERIES S-124 Y SERIES SOLO-PDF -->
+      <div class="form-notice form-notice--info"
+           data-testid="mixed-series-both-note"
+           *ngIf="hasMixedSeriesWithBothFormat()">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <span>{{ 'distribution-recipients.form.both-mixed-note' | translate }}</span>
+      </div>
+
+      <div class="recipient-form__checkbox">
+        <p-checkbox inputId="recipientActiveCheck"
+                    [binary]="true"
+                    formControlName="active">
+        </p-checkbox>
+        <label for="recipientActiveCheck">{{ 'distribution-recipients.form.active-label' | translate }}</label>
+      </div>
+
+      <div class="recipient-form__footer">
+        <button pButton
+                type="button"
+                class="p-button-outlined p-button-secondary"
+                [disabled]="isSaving"
+                [label]="'distribution-recipients.actions.cancel' | translate"
+                (click)="closeDialog()">
+        </button>
+        <button pButton
+                type="submit"
+                data-testid="save-recipient-btn"
+                [disabled]="recipientForm.invalid || isSaving"
+                [icon]="isSaving ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+                [label]="'distribution-recipients.actions.save' | translate">
+        </button>
+      </div>
+    </form>
+  </p-dialog>
+</div>

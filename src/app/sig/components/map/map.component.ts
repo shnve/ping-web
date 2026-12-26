@@ -896,6 +896,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnChanges, OnDestroy
       fromLonLat([rawBand2Extent[2], rawBand2Extent[3]], environment.carto.projection)
     ]);
 
+    // PISAC: showFullExtent y minZoom 5.5 permiten zoom-out para visualizar Isla de Aves (~15.67°N) junto con costa firme
     this.map.olMap = new Map({
       target: realTargetId,
       layers: mapLayers,
@@ -903,10 +904,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnChanges, OnDestroy
         projection: environment.carto.projection,
         center: center3857,
         zoom: environment.carto.defaultZoom || 7.2,
-        minZoom: (environment.carto as any).minZoom ?? 7.2,
+        minZoom: (environment.carto as any).minZoom ?? 5.5,
         extent: band2Extent3857,
         constrainOnlyCenter: false,
-        showFullExtent: false,
+        showFullExtent: true,
         smoothExtentConstraint: false,
         smoothResolutionConstraint: false,
         multiWorld: false,

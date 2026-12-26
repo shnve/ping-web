@@ -12,7 +12,8 @@ export const environment = {
   baseMapKeyForShomService: 'http://localhost:8082/geoserver/sh1_124/wms',
   keycloak: {
     ...base.keycloak,
-    rootUrl: 'http://localhost:8180', // O el puerto que tengas para keycloak
+    // PISAC (spec-003 D-2/D-8): mismo origen que el portal; proxy.conf.json reenvia /auth a Keycloak local (8180)
+    rootUrl: 'http://localhost:4200/auth',
     redirectUri: {
       default: 'http://localhost:4200'
     }
@@ -31,7 +32,7 @@ export const environment = {
     // 3. Centramos la cámara en la Carta Banda 2 (Venezuela) por defecto (Longitud, Latitud)
     defaultCenter: [-65.47, 12.40],
     defaultZoom: 7.2,
-    minZoom: 7.2,
+    minZoom: 5.5,
     band2Extent: [-76.02, 5.82, -54.92, 20.70],
 
     // Configuracion Hibrida WMS

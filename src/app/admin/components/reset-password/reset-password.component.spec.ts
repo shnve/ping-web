@@ -40,10 +40,21 @@ describe('ResetPasswordComponent', () => {
     fixture.detectChanges();
   });
 
+  it('should reject password containing "/"', () => {
+    component.form.get('password').setValue('Abcdefgh1/');
+    expect(component.form.get('password').valid).toBeFalse();
+  });
+
+  it('should accept a valid password', () => {
+    component.form.get('password').setValue('Abcdefgh1!');
+    expect(component.form.get('password').valid).toBeTrue();
+  });
+
   it('should reset password', async () => {
     expect(component).toBeTruthy();
     const resetForm: HTMLElement = fixture.nativeElement;
-    (resetForm.querySelector('#password') as HTMLInputElement).value = 'Password';
+    // PISAC (spec-002): la contrasena debe cumplir la politica (10-128, mayus., minus., numero y simbolo permitido)
+    (resetForm.querySelector('#password') as HTMLInputElement).value = 'Abcdefgh1!';
     resetForm.querySelector('#password').dispatchEvent(new Event('input'));
     await (resetForm.querySelector('#reset-submit') as HTMLButtonElement).click();
     resetForm.querySelector('.user-form').dispatchEvent(new Event('submit'));

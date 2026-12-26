@@ -171,7 +171,10 @@
       "static-logos": "Imágenes estáticas",
       "static-sections": "Secciones estáticas",
       "cartography": "Cartografía (GeoPDF / TIFF)",
-      "data-services": "Servicios de datos"
+      "s124-secom": "Gobernanza S-124 / SECOM",
+      "distribution-recipients": "Distribución por correo",
+      "data-services": "Servicios de datos",
+      "bulletins": "Boletines"
     },
     "home": "Inicio",
     "avurnav-notice": "Advertencias y avisos",
@@ -212,6 +215,8 @@
       "static-logo": "Lista de imágenes estáticas",
       "static-section": "Lista de secciones estáticas",
       "cartography": "Gestión de Cartografía (GeoPDF / TIFF)",
+      "s124-secom": "Gobernanza Criptográfica S-124 / SECOM",
+      "distribution-recipients": "Distribución Automática por Correo (PDF / S-124 EN)",
       "contributions": "Contribuciones",
       "new-contribution": "Nueva contribución",
       "service-contribution": "Contribuciones de {{service}}",
@@ -1303,6 +1308,7 @@
         "title": "Tus credenciales",
         "email": "Dirección de correo electrónico (obligatorio)",
         "password": "Contraseña (obligatorio)",
+        "password-allowed-specials": "Requisitos: Mínimo 10 caracteres, con al menos una mayúscula, una minúscula, un número y un carácter especial permitido: ! @ # $ % ^ & * ( ) - _ = + . , ? (distinta de su correo y sin /, \\, espacios, comillas ni otros símbolos).",
         "identifier": "Identificador (apodo)"
       },
       "information": {
@@ -1345,7 +1351,7 @@
       "submit": "Enviar",
       "errors": {
         "email-invalid": "Por favor, introduce un correo electrónico válido",
-        "password-invalid": "La contraseña debe tener al menos 10 caracteres, una mayúscula, una minúscula, un número y un símbolo",
+        "password-invalid": "La contraseña debe tener mínimo 10 caracteres, incluir al menos una mayúscula (A-Z), una minúscula (a-z), un número (0-9) y un carácter especial permitido (! @ # $ % ^ & * ( ) - _ = + . , ?), sin /, \\, espacios, comillas ni otros símbolos.",
         "firstName-invalid": "Por favor, introduce tu nombre",
         "lastName-invalid": "Por favor, introduce tu apellido",
         "role-invalid": "Por favor, introduce un rol",
@@ -1356,23 +1362,24 @@
         "captcha-invalid": "Por favor, introduce una respuesta válida para el captcha",
         "enum.user-creation-error-message": {
           "user-already-exists": "Ya existe una cuenta con este correo",
-          "password-policy-not-met": "La contraseña no está autorizada o ya ha sido utilizada",
+          "password-policy-not-met": "La contraseña no cumple la política de seguridad: debe tener mínimo 10 caracteres con mayúscula, minúscula, número y al menos un símbolo permitido (! @ # $ % ^ & * ( ) - _ = + . , ?), no coincidir con su correo ni con contraseñas comunes o utilizadas recientemente.",
           "unknown-error": "Error desconocido durante la creación"
         },
         "network-error": "Error del lado del cliente o de la red",
         "unhandled-error": "Error desconocido no manejado del lado del servidor"
       },
       "p-password-component": {
-        "prompt-label": "...",
+        "prompt-label": "Escriba una contraseña segura (mínimo 10 caracteres)",
         "weak-label": "Débil",
         "medium-label": "Media",
         "strong-label": "Fuerte",
         "footer": {
-          "tip1": "Al menos una minúscula",
-          "tip2": "Al menos una mayúscula",
-          "tip3": "Al menos un número",
+          "tip1": "Al menos una letra minúscula (a-z)",
+          "tip2": "Al menos una letra mayúscula (A-Z)",
+          "tip3": "Al menos un número (0-9)",
           "tip4": "Mínimo 10 caracteres",
-          "tip5": "Al menos un símbolo (ej. ! @ # $ %)"
+          "tip5": "Al menos un carácter especial permitido: ! @ # $ % ^ & * ( ) - _ = + . , ?",
+          "tip6": "Distinta de su correo, no trivial y sin /, \\, espacios, comillas ni otros símbolos"
         }
       },
       "modal": {
@@ -1797,6 +1804,13 @@
     "cancel-success": "La advertencia ha sido cancelada",
     "cancel-request-success": "La solicitud de cancelación ha sido enviada para visto bueno",
     "cancel-error": "No se pudo cancelar la advertencia",
+    "request-cancellation": "Solicitar cancelación",
+    "request-cancellation-direct-choice": "Solicitar cancelación directa (requiere visto bueno)",
+    "create-cancellation-draft-choice": "Crear borrador de advertencia de cancelación",
+    "create-replacement-draft-choice": "Crear borrador de aviso de reemplazo",
+    "cancellation-reason-label": "Motivo de la solicitud de cancelación (opcional)",
+    "cancellation-reason-placeholder": "Indique el motivo operativo de la cancelación para el aprobador...",
+    "cancellation-reason-note": "Motivo",
     "request-approval": "Solicitar visto bueno",
     "request-approval-confirm": "Estás a punto de enviar este borrador para visto bueno, ¿estás seguro?",
     "request-approval-success": "El borrador ha sido enviado para visto bueno",
@@ -2140,6 +2154,7 @@
     "error.api.warning-rules.locality-not-in-serie": "Una de las localidades no pertenece a las subzonas de la serie.",
     "error.api.warning-rules.linked-warnings-invalid": "Una de las advertencias vinculadas (anuladas, reemplazadas o referenciadas) no es válida para esta serie.",
     "error.api.warning-rules.part-without-information": "Cada parte debe tener información o detalles.",
+    "error.api.warning-rules.mandatory-language-missing": "Cada parte debe incluir el texto en todos los idiomas obligatorios de la serie.",
     "error.api.warning-rules.status-not-editable": "La advertencia ya no está en borrador y no se puede modificar.",
     "error.api.cannot-create-warning-model": "No se pudo crear el modelo de advertencia",
     "error.api.cannot-update-warning-model": "No se pudo actualizar el modelo de advertencia",
@@ -2184,7 +2199,7 @@
     "error.api.pro-user-keycloak-account-not-found": "La cuenta de acceso de este usuario no existe en Keycloak. Debe volver a crearse para que pueda iniciar sesión.",
     "error.api.pro-user-email-already-used": "Ya existe una cuenta de acceso con ese correo electrónico.",
     "success.api.password-updated": "La contraseña ha sido actualizada",
-    "error.api.password-updated": "La contraseña no fue actualizada (debe ser diferente de las 3 últimas utilizadas)",
+    "error.api.password-updated": "La contraseña no fue actualizada (use solo los caracteres especiales permitidos ! @ # $ % ^ & * ( ) - _ = + . , ? y una clave distinta de las 5 últimas utilizadas)",
     "success.api.account-updated": "La cuenta ha sido actualizada",
     "error.api.account-updated": "La cuenta no fue actualizada",
     "error.api.account-saved": "La cuenta no fue guardada",
@@ -3638,8 +3653,8 @@
           "add-periods": "Insertar períodos",
           "add-in-effect-warnings": "Insertar advertencias en vigencia",
           "add-type-expression": "Insertar expresión de tipo",
-          "add-affected-charts": "Insertar cartas afectadas",
-          "affected-charts": "Cartas afectadas",
+          "add-affected-charts": "Insertar cartas náuticas afectadas",
+          "affected-charts": "Cartas náuticas afectadas",
           "affected-charts-placeholder": "Ej: VE-100, VE-301",
           "select-type-expression": "Seleccionar expresión de tipo",
           "radiusDistanceUnit": "Unidad de radio del círculo",
@@ -3804,5 +3819,274 @@
     },
     "required-note": "Los campos marcados con * son obligatorios.",
     "delete-range": "Eliminar rango"
+  },
+  "secom-governance": {
+    "title": "Gobernanza Criptográfica OHI S-124 / SECOM",
+    "subtitle": "Estado público X.509 del almacén institucional SHOMAR, re-firma masiva de advertencias náuticas en vigencia y bitácora auditable",
+    "actions": {
+      "refresh": "Actualizar estado"
+    },
+    "alerts": {
+      "embedded-keystore-title": "Almacén criptográfico de prueba embebido activo",
+      "embedded-keystore-detail": "El servidor está utilizando actualmente el almacén de certificados de prueba incluido en la aplicación (válido para validación pre-operacional). En operación plena de producción debe configurarse el almacén institucional externo.",
+      "keystore-unavailable-title": "Almacén de certificados no disponible o incompleto",
+      "keystore-unavailable-detail": "No fue posible validar la totalidad de los certificados firmantes activos en el servidor. Verifique la configuración del almacén criptográfico antes de ejecutar una re-firma masiva.",
+      "validity-warning-title": "Atención sobre vigencia de certificados X.509",
+      "validity-warning-detail": "Uno o más certificados presentan vencimiento próximo, expiración o alias faltante. Revise el detalle a continuación para planificar su rotación y posterior re-firma."
+    },
+    "certificates": {
+      "card-title": "Estado de Certificados X.509 Activos (S-100 Parte 15 y SECOM v1)",
+      "card-subtitle": "Metadatos públicos de verificación del certificado institucional activo en el servidor",
+      "s100-algorithm": "Algoritmo S-100",
+      "secom-algorithm": "Perfil SECOM",
+      "checked-at": "Verificado",
+      "alias": "Alias",
+      "subject": "Titular (Subject DN)",
+      "issuer": "Emisor (Issuer DN)",
+      "serial": "Número de serie (Hex)",
+      "algorithm": "Algoritmo y llave pública",
+      "validity-window": "Ventana de vigencia",
+      "days-remaining": "Plazo restante",
+      "days-unit": "días",
+      "sha256": "Huella SHA-256",
+      "missing-detail": "No se encontró un certificado X.509 válido para este alias en el almacén activo.",
+      "roles": {
+        "S100_SIGNING": "Firmante de Datos S-100 / S-124",
+        "S100_CA": "Autoridad Certificadora Raíz S-100",
+        "SECOM_SIGNING": "Firmante de Transporte SECOM v1",
+        "SECOM_CA": "Autoridad Certificadora Raíz SECOM"
+      },
+      "validity": {
+        "VALID": "En vigencia",
+        "EXPIRING_SOON": "Próximo a vencer (<= 30d)",
+        "EXPIRED": "Vencido",
+        "NOT_YET_VALID": "Aún no vigente",
+        "MISSING": "No encontrado"
+      }
+    },
+    "resign": {
+      "card-title": "Re-firma Masiva de Advertencias Náuticas S-124 en Vigencia",
+      "card-subtitle": "Regeneración atómica de paquetes Exchange Set (.ZIP) y firmas SECOM ante instalación o rotación de certificados",
+      "explanation": "Esta acción regenera y vuelve a firmar de forma atómica todos los conjuntos de intercambio S-124 (ES / EN) de las advertencias náuticas publicadas en vigencia empleando el certificado institucional activo en el servidor, sin modificar estados editoriales ni omitir la regla de visto bueno.",
+      "button-label": "Re-firmar advertencias en vigencia",
+      "button-loading": "Re-firmando paquetes S-124...",
+      "confirm-header": "Confirmar re-firma masiva S-124",
+      "confirm-message": "¿Confirma que desea regenerar y volver a firmar todos los paquetes S-124 (ES y EN) de las advertencias náuticas publicadas en vigencia con el certificado institucional activo en el servidor? La operación quedará asentada en la bitácora auditable.",
+      "confirm-accept": "Sí, ejecutar re-firma masiva",
+      "confirm-reject": "Cancelar",
+      "last-result-title": "Resumen del último lote ejecutado en esta sesión",
+      "filter-batch": "Filtrar bitácora por este lote",
+      "metric-batch": "ID de lote",
+      "metric-eligible": "Advertencias S-124 elegibles",
+      "metric-skipped": "Avisos nacionales omitidos (no S-124)",
+      "metric-packages-ok": "Paquetes re-firmados",
+      "metric-packages-failed": "Paquetes con fallo aislado",
+      "metric-duration": "Duración"
+    },
+    "audit": {
+      "card-title": "Bitácora Auditable de Firmas Digitales OHI",
+      "card-subtitle": "Evidencia inmutable de firmas iniciales en publicación y lotes de re-firma administrativa",
+      "empty": "No existen registros de firma que coincidan con los filtros seleccionados.",
+      "filters": {
+        "operation-label": "Tipo de operación",
+        "status-label": "Resultado",
+        "all-operations": "Todas las operaciones",
+        "all-statuses": "Todos los estados",
+        "active-batch": "Lote filtrado",
+        "clear-batch": "Quitar filtro de lote"
+      },
+      "operation": {
+        "PUBLISH": "Publicación inicial",
+        "RESIGN": "Re-firma masiva"
+      },
+      "status": {
+        "SUCCESS": "Exitosa",
+        "FAILED": "Fallida"
+      },
+      "table": {
+        "signed-at": "Fecha / Hora (UTC y local)",
+        "operation": "Operación / Lote",
+        "status": "Estado",
+        "dataset": "Advertencia / Dataset",
+        "certificates": "Certificados (Serie / Subject)",
+        "hashes": "Huellas (GML / ZIP)",
+        "actor": "Actor",
+        "batch": "Lote"
+      }
+    },
+    "messages": {
+      "error-summary": "Gobernanza S-124 / SECOM",
+      "certificates-load-error": "No se pudo consultar el estado de los certificados activos.",
+      "audit-load-error": "No se pudo cargar la bitácora auditable de firmas.",
+      "resign-success-summary": "Re-firma masiva completada",
+      "resign-success-detail": "Se re-firmaron exitosamente {{packages}} paquetes S-124 correspondientes a {{warnings}} advertencias náuticas en vigencia ({{skipped}} avisos no S-124 omitidos).",
+      "resign-partial-summary": "Re-firma completada con observaciones",
+      "resign-partial-detail": "Se re-firmaron {{success}} paquetes y {{failed}} presentaron fallo aislado (conservando sus paquetes previos intactos). Revise la bitácora para más detalle.",
+      "already-in-progress-summary": "Re-firma en ejecución",
+      "already-in-progress-detail": "Ya existe un proceso de re-firma masiva S-124 en curso. Espere a que finalice antes de iniciar otro.",
+      "keystore-unavailable-detail": "El almacén de certificados activo no está disponible en el servidor (503). No se modificó ningún paquete existente.",
+      "keystore-invalid-detail": "El almacén de certificados activo presenta alias faltantes, llaves inválidas o certificados vencidos. No se modificó ningún paquete existente.",
+      "forbidden-detail": "No cuenta con privilegios de administrador funcional para ejecutar esta operación.",
+      "resign-generic-error-detail": "Ocurrió un error al procesar la re-firma masiva S-124. Verifique el estado de los certificados y la bitácora."
+    }
+  },
+  "distribution-recipients": {
+    "title": "Distribución Automática por Correo (PDF / S-124 en Inglés)",
+    "subtitle": "Gestión de organismos e instituciones suscritos al envío automático de boletines PDF y paquetes S-124 en inglés al publicar o cancelar avisos y advertencias en vigencia.",
+    "card": {
+      "title": "Destinatarios configurados",
+      "subtitle": "Cada destinatario activo recibe un correo individual en inglés con los adjuntos correspondientes a las series suscritas."
+    },
+    "actions": {
+      "refresh": "Actualizar",
+      "create": "Nuevo destinatario",
+      "edit": "Editar destinatario",
+      "delete": "Eliminar destinatario",
+      "activate": "Activar envíos",
+      "deactivate": "Pausar envíos",
+      "apply-search": "Buscar",
+      "clear-filters": "Limpiar",
+      "cancel": "Cancelar",
+      "save": "Guardar destinatario"
+    },
+    "filters": {
+      "search-label": "Buscar institución o correo",
+      "search-placeholder": "Ej. NAVAREA IV, correo@institucion.org...",
+      "status-label": "Estado",
+      "format-label": "Formato de entrega",
+      "all-statuses": "Todos los estados",
+      "all-formats": "Todos los formatos"
+    },
+    "formats": {
+      "PDF": "Solo PDF (EN)",
+      "S124": "Solo S-124 (.ZIP EN)",
+      "BOTH": "Ambos (PDF + S-124 EN)"
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "series-badge": {
+      "s124-and-pdf": "S-124 + PDF",
+      "pdf-only": "Solo PDF",
+      "s124-short": "S-124/PDF",
+      "pdf-short": "PDF"
+    },
+    "table": {
+      "name": "Institución / Destinatario",
+      "email": "Correo electrónico",
+      "series": "Series suscritas",
+      "format": "Formato",
+      "status": "Estado",
+      "actions": "Acciones",
+      "empty": "No hay destinatarios de distribución automática registrados para los filtros seleccionados."
+    },
+    "dialog": {
+      "create-title": "Registrar destinatario de distribución automática",
+      "edit-title": "Editar destinatario de distribución automática"
+    },
+    "form": {
+      "name-label": "Nombre de la institución o persona",
+      "name-placeholder": "Ej. Coordinador NAVAREA IV / US NGA",
+      "email-label": "Correo electrónico de destino",
+      "email-placeholder": "navsafety@institucion.org",
+      "series-label": "Series suscritas",
+      "series-placeholder": "Seleccione una o más series",
+      "format-label": "Formato de adjuntos (en inglés)",
+      "active-label": "Destinatario activo para envíos automáticos",
+      "english-attachments-note": "Los correos y adjuntos (boletín PDF y paquete S-124 .ZIP) se generan siempre en inglés (EN). En anulaciones/cancelaciones se adjunta el boletín PDF oficial de cancelación.",
+      "both-mixed-note": "Ha seleccionado «Ambos» incluyendo series que no generan S-124 (Avisos a los Navegantes): en dichas series se enviará automáticamente solo el boletín PDF en inglés."
+    },
+    "confirm-delete": {
+      "header": "Confirmar eliminación de destinatario",
+      "message": "¿Desea eliminar permanentemente a «{{name}}» ({{email}}) de la distribución automática por correo?",
+      "accept": "Sí, eliminar",
+      "reject": "Cancelar"
+    },
+    "messages": {
+      "error-summary": "Distribución por correo",
+      "success-summary": "Distribución por correo",
+      "load-error": "No se pudo cargar el listado de destinatarios de distribución.",
+      "series-load-error": "No se pudieron consultar las series disponibles.",
+      "created-detail": "Destinatario de distribución automática registrado correctamente.",
+      "updated-detail": "Destinatario actualizado correctamente.",
+      "activated-detail": "Envíos automáticos activados para el destinatario.",
+      "deactivated-detail": "Envíos automáticos pausados para el destinatario.",
+      "deleted-detail": "Destinatario eliminado correctamente.",
+      "email-duplicate": "Ya existe un destinatario registrado con ese correo electrónico.",
+      "s124-unsupported": "No se puede seleccionar «Solo S-124» porque ninguna de las series elegidas genera paquetes S-124 en inglés. Elija «Solo PDF» o «Ambos», o incluya una serie S-124.",
+      "email-invalid": "Ingrese una dirección de correo electrónico válida.",
+      "series-required": "Debe seleccionar al menos una serie.",
+      "name-required": "Ingrese el nombre de la institución o destinatario (máx. 200 caracteres).",
+      "not-found": "El destinatario solicitado ya no existe.",
+      "save-generic-error": "No se pudo procesar la operación sobre el destinatario. Verifique los datos e intente nuevamente."
+    }
+  },
+  "bulletins-page": {
+    "eyebrow": "PISAC · Archivo Histórico Oficial",
+    "title": "Boletines Mensuales y Anuales",
+    "lead": "Consulte y descargue los <strong>boletines históricos oficiales del SHOMAR Venezuela</strong> con todas las advertencias náuticas y avisos a los navegantes publicados en cada período, incluyendo tanto las publicaciones <strong>en vigencia</strong> como las <strong>canceladas</strong>.",
+    "badges": {
+      "historical": "En vigencia y canceladas",
+      "utc": "Cobertura UTC oficial",
+      "pdf": "Boletín PDF con portada"
+    },
+    "periodicity": {
+      "monthly": "Boletines Mensuales",
+      "annual": "Boletines Anuales"
+    },
+    "filters": {
+      "year-label": "Año",
+      "all-years": "Todos los años",
+      "serie-label": "Serie",
+      "all-series": "Todas las series",
+      "status-label": "Estado",
+      "all-statuses": "Todos los estados"
+    },
+    "months": {
+      "1": "Enero",
+      "2": "Febrero",
+      "3": "Marzo",
+      "4": "Abril",
+      "5": "Mayo",
+      "6": "Junio",
+      "7": "Julio",
+      "8": "Agosto",
+      "9": "Septiembre",
+      "10": "Octubre",
+      "11": "Noviembre",
+      "12": "Diciembre"
+    },
+    "card": {
+      "annual-title": "Boletín Anual {{year}}",
+      "monthly-title": "{{month}} {{year}}",
+      "total": "{{count}} publicaciones",
+      "total-single": "1 publicación",
+      "in-force": "{{count}} en vigencia",
+      "cancelled": "{{count}} canceladas",
+      "view-items": "Ver publicaciones",
+      "hide-items": "Ocultar publicaciones",
+      "download-pdf": "Descargar PDF",
+      "downloading-pdf": "Generando PDF…"
+    },
+    "items": {
+      "number": "Número",
+      "area": "Área general / Localidad",
+      "category": "Categoría",
+      "published-utc": "Publicación (UTC)",
+      "status": "Estado",
+      "status-in-force": "En vigencia",
+      "status-cancelled": "Cancelado",
+      "cancelled-on": "Cancelado: {{date}}",
+      "view-detail": "Ver ficha",
+      "empty": "No hay publicaciones para el filtro seleccionado en este período.",
+      "loading": "Cargando publicaciones del período…"
+    },
+    "states": {
+      "loading": "Cargando períodos disponibles…",
+      "error": "No se pudieron cargar los boletines disponibles. Intente nuevamente en unos instantes.",
+      "empty": "Aún no existen publicaciones históricas registradas para los criterios seleccionados.",
+      "download-error": "No se pudo descargar el boletín PDF en este momento. Intente nuevamente."
+    }
   }
 }

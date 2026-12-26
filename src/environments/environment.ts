@@ -31,7 +31,7 @@ export const environment = {
         // 3. Centramos la cámara en la Carta Banda 2 (Venezuela) por defecto (Longitud, Latitud)
         defaultCenter: [-65.47, 12.40],
         defaultZoom: 7.2,
-        minZoom: 7.2,
+        minZoom: 5.5,
         band2Extent: [-76.02, 5.82, -54.92, 20.70],
 
         // Configuracion Hibrida WMS y WFS

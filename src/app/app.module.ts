@@ -22,6 +22,7 @@ import { AccountCreationComponent } from '@app/components/pages/account/creation
 import { AccountValidationComponent } from '@app/components/pages/account/validation/account-validation.component';
 import { SubscriptionChoiceComponent } from '@app/subscription/components/subscription-choice/subscription-choice.component';
 import { AvurnavNoticeComponent } from '@app/components/pages/avurnav-notice/avurnav-notice.component';
+import { BulletinsComponent } from '@app/components/pages/bulletins/bulletins.component';
 import { WarningListPanelComponent } from '@app/components/pages/avurnav-notice/warning-list-panel/warning-list-panel.component';
 import { HomeComponent } from '@app/components/pages/home/home.component';
 import { DataServicesComponent } from '@app/components/pages/data-services/data-services.component';
@@ -36,6 +37,8 @@ import { AlertMessageService } from '@app/core/alert-message.service';
 import { CustomTitleStrategy } from '@app/custom-title-strategy';
 import { ApiInterceptor } from '@app/interceptors/api.interceptor';
 import { PluckPipe } from '@app/pipes/pluck.pipe';
+import { authRestoreFactory } from '@app/auth/auth-restore.initializer';
+import { AuthService } from '@app/auth/auth.service';
 import { PermissionsProvider } from '@app/privileges/permissions-provider';
 import { NgxCaptchaModule } from '@binssoft/ngx-captcha';
 import { environment } from '@env/environment';
@@ -97,6 +100,7 @@ import { SubscriptionDeleteFromLinkComponent } from '@app/subscription/component
         BannerComponent,
         HomeComponent,
         DataServicesComponent,
+        BulletinsComponent,
         AvurnavNoticeComponent,
         WarningListPanelComponent,
         NotFoundComponent,
@@ -176,6 +180,7 @@ import { SubscriptionDeleteFromLinkComponent } from '@app/subscription/component
         { provide: HTTP_INTERCEPTORS, useClass: ApiSanitizerInterceptor, multi: true },
         { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
         { provide: APP_INITIALIZER, useFactory: permissionsProviderFactory, deps: [PermissionsProvider], multi: true },
+    { provide: APP_INITIALIZER, useFactory: authRestoreFactory, deps: [AuthService], multi: true },
         { provide: TitleStrategy, useClass: CustomTitleStrategy },
         InfosourceFormatInformationPipe,
         GeoregulationFormatNumberPipe,

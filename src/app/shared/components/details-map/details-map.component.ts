@@ -30,7 +30,7 @@ import Feature from 'ol/Feature';
 import MapBrowserEvent from 'ol/MapBrowserEvent';
 import Overlay from 'ol/Overlay';
 import { FitOptions } from 'ol/View';
-import { Extent, createEmpty, extend, isEmpty as isExtentEmpty } from 'ol/extent';
+import { Extent, boundingExtent, createEmpty, extend, isEmpty as isExtentEmpty } from 'ol/extent';
 import Geometry from 'ol/geom/Geometry';
 import SimpleGeometry from 'ol/geom/SimpleGeometry';
 import TileLayer from 'ol/layer/Tile';
@@ -295,12 +295,13 @@ export class DetailsMapComponent implements AfterViewInit, OnChanges, OnDestroy 
       : rawCenter;
     const rawBand2Extent: [number, number, number, number] =
       (environment.carto as any).band2Extent || [-76.02, 5.82, -54.92, 20.70];
-    const band2Extent3857 = [
-      ...fromLonLat([rawBand2Extent[0], rawBand2Extent[1]], environment.carto.projection),
-      ...fromLonLat([rawBand2Extent[2], rawBand2Extent[3]], environment.carto.projection)
-    ] as Extent;
+    const band2Extent3857 = boundingExtent([
+      fromLonLat([rawBand2Extent[0], rawBand2Extent[1]], environment.carto.projection),
+      fromLonLat([rawBand2Extent[2], rawBand2Extent[3]], environment.carto.projection)
+    ]);
 
     // 3. Instanciamos el mapa de OpenLayers con la proyección estándar del sistema (EPSG:3857)
+    // PISAC: showFullExtent y minZoom 5.5 permiten zoom-out para visualizar Isla de Aves (~15.67°N) junto con costa firme
     const olMap = new Map({
       target: targetEl,
       layers: [baseLayer, ...nativeLayers],
@@ -308,15 +309,17 @@ export class DetailsMapComponent implements AfterViewInit, OnChanges, OnDestroy 
         projection: environment.carto.projection,
         center: center3857,
         zoom: environment.carto.defaultZoom,
+        minZoom: (environment.carto as any).minZoom ?? 5.5,
         extent: band2Extent3857,
         constrainOnlyCenter: false,
-        showFullExtent: false,
+        showFullExtent: true,
         smoothExtentConstraint: false,
         smoothResolutionConstraint: false,
         multiWorld: false,
         maxZoom: 20
       })
     });
+    (olMap.getView() as any)?.resolveConstraints?.(0);
 
     // Añadimos el polígono si existe
     if (this.vectorLayer) {
@@ -368,6 +371,7 @@ export class DetailsMapComponent implements AfterViewInit, OnChanges, OnDestroy 
     // 6. Actualizamos el tamaño real del modal y re-aplicamos el zoom/encuadre
     setTimeout(() => {
       olMap.updateSize();
+      (olMap.getView() as any)?.resolveConstraints?.(0);
       if (this.modelItem && !this.isBoundingBoxPresent) {
         this.fitToModelItem();
       }

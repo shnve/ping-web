@@ -7,7 +7,7 @@ import { PermissionsProvider } from '@app/privileges/permissions-provider';
 import { NgxCaptchaComponent, NgxCaptchaService } from '@binssoft/ngx-captcha';
 import { TranslateModule } from '@ngx-translate/core';
 import { MockProvider } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { AccountCreationComponent } from './account-creation.component';
 import { CaptchaComponent } from './captcha/captcha.component';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
@@ -174,6 +174,60 @@ describe('AccountCreationComponent', () => {
     expect(component.organization.value.trim()).toEqual('organization');
     expect(component.displayConfirmModal).toBe(true);
     done();
+  });
+
+  it('should accept Test1177$$ and render password backend error only under password field without duplicating in submitError', () => {
+    const usersApi = TestBed.inject(UsersApi);
+    spyOn(usersApi, 'createUser').and.returnValue(
+      throwError({ password: 'enum.user-creation-error-message.password-policy-not-met' })
+    );
+
+    component.initForm();
+    component.profileForm.get('gender').setValue('MR');
+    component.profileForm.get('firstName').setValue('Juan');
+    component.profileForm.get('lastName').setValue('Pérez');
+    component.profileForm.get('email').setValue('juan@example.com');
+    component.profileForm.get('password').setValue('Test1177$$');
+    component.profileForm.get('hasAcceptedTos').setValue(true);
+    component.profileForm.get('phoneNumbers').get('mobile').setValue({ e164Number: '+584121234567' });
+
+    expect(component.password.valid).toBe(true);
+
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect(component.passwordCreationError).toBe(
+      'account.creation.errors.enum.user-creation-error-message.password-policy-not-met'
+    );
+    expect(component.submitError).toBeNull();
+    expect(fixture.nativeElement.querySelector('.submit-error')).toBeNull();
+
+    component.onKeypressEvent({ target: { id: 'password-input', type: 'text' } });
+    expect(component.passwordCreationError).toBeNull();
+  });
+
+  it('should display general backend error in submitError when not bound to email or password', () => {
+    const usersApi = TestBed.inject(UsersApi);
+    spyOn(usersApi, 'createUser').and.returnValue(
+      throwError({ user: 'enum.user-creation-error-message.unknown-error' })
+    );
+
+    component.initForm();
+    component.profileForm.get('gender').setValue('MR');
+    component.profileForm.get('firstName').setValue('Juan');
+    component.profileForm.get('lastName').setValue('Pérez');
+    component.profileForm.get('email').setValue('juan@example.com');
+    component.profileForm.get('password').setValue('Test1177$$');
+    component.profileForm.get('hasAcceptedTos').setValue(true);
+    component.profileForm.get('phoneNumbers').get('mobile').setValue({ e164Number: '+584121234567' });
+
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect(component.passwordCreationError).toBeNull();
+    expect(component.emailCreationError).toBeNull();
+    expect(component.submitError).toBe('account.creation.errors.enum.user-creation-error-message.unknown-error');
+    expect(fixture.nativeElement.querySelector('.submit-error')).toBeTruthy();
   });
 
 });

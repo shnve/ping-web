@@ -128,6 +128,7 @@ export interface AdminJsonWarning extends JsonWarning {
   cancellationRequested?: boolean;
   cancellationRequestComment?: string;
   rejectionComment?: string;
+  approvalRequestedById?: string;
   approvalRequestedBy?: LastUpdateUser;
   approvalRequestedAt?: Date;
   approvedBy?: LastUpdateUser;

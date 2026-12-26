@@ -1,27 +1,52 @@
-.cancel-panel-choices {
-  margin-bottom: 10px;
+.cancel-panel {
+  width: min(380px, 88vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
-.p-component {
-  font-size: 0.8rem;
+.cancel-panel-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .p-field-radiobutton {
-  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.cancel-panel__reason {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cancel-panel__reason-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.cancel-panel__reason-textarea {
+  width: 100%;
+  resize: vertical;
+  font-size: 0.875rem;
 }
 
 .actions {
-  margin-top: 10px;
-  text-align:center;
-
-  .p-button {
-    margin-right: 5px;
-  }
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
 }
 
 :host ::ng-deep {
   h3 {
-    font-weight: bold;
-    padding-bottom: 1rem;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #002b5c;
   }
 }

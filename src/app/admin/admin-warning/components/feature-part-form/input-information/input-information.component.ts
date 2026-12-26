@@ -366,7 +366,7 @@ export class InputInformationComponent implements ControlValueAccessor, OnChange
     this.updateInformation(lang, zoneLines.join('\n'));
   }
 
-  // 4. BOTÓN DE INSERTAR CARTAS AFECTADAS (SOPORTA UNA O MÚLTIPLES CARTAS EN ESPAÑOL E INGLÉS)
+  // 4. BOTÓN DE INSERTAR CARTAS NÁUTICAS AFECTADAS (SOPORTA UNA O MÚLTIPLES CARTAS EN ESPAÑOL E INGLÉS)
   addAffectedCharts(lang: any): void {
     const isEn = lang?.toLowerCase() === 'en';
     const charts = (this.affectedChartsText || '')
@@ -377,18 +377,18 @@ export class InputInformationComponent implements ControlValueAccessor, OnChange
     if (charts.length === 0) {
       this.alertMessages.add({
         severity: 'warn',
-        summary: isEn ? 'Affected charts' : 'Cartas afectadas',
+        summary: isEn ? 'Affected nautical charts' : 'Cartas náuticas afectadas',
         detail: isEn
-          ? 'Please enter at least one chart number in the "Affected charts" field.'
-          : 'Por favor ingrese al menos un número de carta en el campo "Cartas afectadas".'
+          ? 'Please enter at least one chart number in the "Affected nautical charts" field.'
+          : 'Por favor ingrese al menos un número de carta en el campo "Cartas náuticas afectadas".'
       });
       return;
     }
 
     this.addInformationButtonStatuses.push(`affectedCharts-${lang}-${this.partIndex}`);
     const formattedText = charts.length === 1
-      ? (isEn ? `Affected chart: ${charts[0]}.` : `Carta afectada: ${charts[0]}.`)
-      : (isEn ? `Affected charts: ${charts.join(', ')}.` : `Cartas afectadas: ${charts.join(', ')}.`);
+      ? (isEn ? `Affected nautical chart: ${charts[0]}.` : `Carta náutica afectada: ${charts[0]}.`)
+      : (isEn ? `Affected nautical charts: ${charts.join(', ')}.` : `Cartas náuticas afectadas: ${charts.join(', ')}.`);
     this.updateInformation(lang, formattedText);
   }
 
@@ -424,10 +424,16 @@ export class InputInformationComponent implements ControlValueAccessor, OnChange
   }
 
   isMandatoryLanguage(lang: string): boolean {
-    return this.anInformation.warningParts.mandatoryLanguages.includes(lang);
+    return this.anInformation?.warningParts?.mandatoryLanguages?.includes(lang) ?? false;
   }
 
+  // PISAC: alias explícito para evitar ambigüedad con el nombre heredado containsNonEmptyInformation
+  isMissingInformation(lang: string): boolean {
+    return this.containsNonEmptyInformation(lang);
+  }
+
+  // PISAC: nombre heredado de PING; devuelve true cuando falta el texto o solo contiene espacios tras .trim()
   protected containsNonEmptyInformation(lang: string): boolean {
-    return (!this.information[lang] || this.information[lang]?.trim().length === 0);
+    return (!this.information?.[lang] || this.information[lang]?.trim().length === 0);
   }
 }

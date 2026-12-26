@@ -12,7 +12,7 @@ import { environment } from '../../../../../environments/environment';
 import { UsersApi } from '../../../../api/users.api';
 import { checkFilledInputFields } from '../../../shared/validators/phone-numbers-required.validator';
 import { CaptchaComponent } from './captcha/captcha.component';
-import { passwordPolicyValidators } from '@app/auth/password-policy';
+import { PASSWORD_PATTERN, passwordPolicyValidators } from '@app/auth/password-policy';
 
 
 @Component({
@@ -23,6 +23,7 @@ import { passwordPolicyValidators } from '@app/auth/password-policy';
 export class AccountCreationComponent implements OnInit, OnDestroy {
 
   protected readonly baseStaticPath = '/static';
+  readonly passwordStrongRegex = PASSWORD_PATTERN.source;
 
   private scavenger = new Scavenger(this);
 
@@ -190,6 +191,9 @@ export class AccountCreationComponent implements OnInit, OnDestroy {
     // call to ping-api to create public user
     // disable submit button and display waiting button during processing to avoid submit twice
     this.submitting = true;
+    this.submitError = null;
+    this.emailCreationError = null;
+    this.passwordCreationError = null;
     this.userService.createUser(newUser)
       .pipe(this.scavenger.collect())
       .subscribe(
@@ -200,16 +204,22 @@ export class AccountCreationComponent implements OnInit, OnDestroy {
           this.showModalDialog();
         },
         response => {
-          // if has error then display it
-          if (response.hasOwnProperty('email')) {
+          // PISAC: mostrar los errores de campo únicamente bajo el campo afectado (sin repetirlos en la barra inferior)
+          let handledAsFieldError = false;
+          if (response?.hasOwnProperty('email')) {
             this.emailCreationError = `account.creation.errors.${response.email}`;
+            handledAsFieldError = true;
           }
 
-          if (response.hasOwnProperty('password')) {
+          if (response?.hasOwnProperty('password')) {
             this.passwordCreationError = `account.creation.errors.${response.password}`;
+            handledAsFieldError = true;
           }
-          const responsePayload = response[Object.keys(response)[0]];
-          this.submitError = `account.creation.errors.${responsePayload}`;
+
+          if (!handledAsFieldError && response && Object.keys(response).length > 0) {
+            const responsePayload = response[Object.keys(response)[0]];
+            this.submitError = `account.creation.errors.${responsePayload}`;
+          }
 
           // enable submit button to allow user to change fields values
           this.submitting = false;
@@ -222,9 +232,12 @@ export class AccountCreationComponent implements OnInit, OnDestroy {
    * @param event the event triggered
    */
   onKeypressEvent(event: any): void {
-    const target = event.target;
+    const target = event?.target;
+    if (!target) { return; }
     if ('email' === target.id) { this.submitError = this.emailCreationError = null; }
-    if ('password' === target.type) { this.submitError = this.passwordCreationError = null; }
+    if ('password' === target.type || 'password-input' === target.id || 'password' === target.id) {
+      this.submitError = this.passwordCreationError = null;
+    }
   }
 
   /**

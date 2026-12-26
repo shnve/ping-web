@@ -90,6 +90,11 @@ export class MenuComponent implements OnInit, OnChangeLang {
           label: this.translate.instant('menu.nav.contributions'),
           icon: 'pi pi-send',
           routerLink: '/sign-in-up'
+        },
+        {
+          label: this.translate.instant('menu.nav.bulletins'),
+          icon: 'pi pi-file-pdf',
+          routerLink: '/bulletins'
         }
       );
     }
@@ -100,6 +105,13 @@ export class MenuComponent implements OnInit, OnChangeLang {
       if (this.authService.hasRoleServiceUser() || this.authService.isPublicUser() || this.authService.isSurveyOwnerOnAnyServiceWithAnyRole()) {
         this.addContributionItems(this.items);
       }
+
+      // PISAC: acceso publico a Boletines Mensuales y Anuales ubicado justo al lado de Contribuciones
+      this.items.push({
+        label: this.translate.instant('menu.nav.bulletins'),
+        icon: 'pi pi-file-pdf',
+        routerLink: '/bulletins'
+      });
 
       if (this.authService.hasRoleServiceUser()) {
         this.addFolderItems(this.items);
@@ -348,7 +360,9 @@ export class MenuComponent implements OnInit, OnChangeLang {
         item('menu.nav.static-files', 'pi pi-paperclip', '/administration/static-file'),
         item('menu.nav.static-logos', 'pi pi-image', '/administration/static-logo'),
         item('menu.nav.static-sections', 'pi pi-clone', '/administration/static-section'),
-        item('menu.nav.cartography', 'pi pi-map', '/administration/cartographie')
+        item('menu.nav.cartography', 'pi pi-map', '/administration/cartographie'),
+        item('menu.nav.s124-secom', 'pi pi-shield', '/administration/s124-secom'),
+        item('menu.nav.distribution-recipients', 'pi pi-envelope', '/administration/distribution-recipients')
       );
     }
 

@@ -51,7 +51,7 @@ describe('GeometriesFormComponent', () => {
     component.selectedGeomAreaOption = 'geometries';
     component.isBathy = true;
     const spyComponentSetAvailableTools = spyOn(component.map, 'setAvailableTools').and.callThrough();
-    component.map.carto = {
+    (component.map as any).carto = {
       command: jasmine.createSpy()
     } as any as Carto;
 

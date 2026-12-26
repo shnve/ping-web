@@ -54,6 +54,39 @@
                     <li>
                       <button class="fr-btn pi pi-file-pdf fr-btn--tertiary" (click)="generatePdf($event)" [title]="'detail.generate-pdf' | translate" type="button"></button>
                     </li>
+                    <li *ngIf="canCancel">
+                      <button #cancelActionButton
+                              class="fr-btn fr-btn--secondary pisac-workflow-btn pisac-workflow-btn--danger"
+                              data-testid="direct-request-cancellation-btn"
+                              type="button"
+                              [title]="'detail.request-cancellation' | translate"
+                              (click)="confirmCancel($event, cancelActionButton)">
+                        <i class="pi pi-ban" aria-hidden="true"></i>
+                        <span>{{'detail.request-cancellation' | translate}}</span>
+                      </button>
+                    </li>
+                    <li *ngIf="canApprove">
+                      <button #approveActionButton
+                              class="fr-btn pisac-workflow-btn pisac-workflow-btn--approve"
+                              data-testid="direct-approve-btn"
+                              type="button"
+                              [title]="($any(warning)?.cancellationRequested ? 'detail.approve-cancellation' : 'detail.approve-publication') | translate"
+                              (click)="confirmApprove($event, approveActionButton)">
+                        <i class="pi pi-check-circle" aria-hidden="true"></i>
+                        <span>{{($any(warning)?.cancellationRequested ? 'detail.approve-cancellation' : 'detail.approve-publication') | translate}}</span>
+                      </button>
+                    </li>
+                    <li *ngIf="canReject">
+                      <button #rejectActionButton
+                              class="fr-btn fr-btn--secondary pisac-workflow-btn pisac-workflow-btn--reject"
+                              data-testid="direct-reject-btn"
+                              type="button"
+                              [title]="($any(warning)?.cancellationRequested ? 'detail.reject-cancellation' : 'detail.return-for-correction') | translate"
+                              (click)="openRejectPanel($event, rejectActionButton)">
+                        <i class="pi pi-replay" aria-hidden="true"></i>
+                        <span>{{($any(warning)?.cancellationRequested ? 'detail.reject-cancellation' : 'detail.return-for-correction') | translate}}</span>
+                      </button>
+                    </li>
                     <li *ngIf="canManage">
                       <p-menu [appendTo]="'body'" #menu [model]="items" [popup]="true"></p-menu>
                       <button #manageButton class="fr-btn fr-btn--secondary" type="button" [title]="'detail.manage' | translate" (click)="menu.toggle($event)">{{'detail.manage' | translate}}</button>
@@ -87,6 +120,7 @@
                 <i class="pi pi-clock" aria-hidden="true"></i>
                 <span>{{'detail.pending-cancellation-approval' | translate}}</span>
                 <span *ngIf="$any(warning)?.approvalRequestedBy"> ({{$any(warning).approvalRequestedBy.firstname}} {{$any(warning).approvalRequestedBy.lastname}})</span>
+                <span *ngIf="$any(warning)?.cancellationRequestComment"> — {{'detail.cancellation-reason-note' | translate}}: {{$any(warning).cancellationRequestComment}}</span>
               </li>
               <li *ngIf="proUser && $any(warning)?.rejectionComment && (warning?.status === 'DRAFT' || (warning?.status === 'PUBLISHED' && !$any(warning)?.cancellationRequested))" class="approval-status-note approval-status-note--rejected">
                 <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
@@ -134,7 +168,7 @@
 </div>
 </p-dialog>
 
-<p-overlayPanel [styleClass]="'clone-panel'" #clonePanel>
+<p-overlayPanel [styleClass]="'clone-panel'" [appendTo]="'body'" #clonePanel>
   <h3 translate>detail.manage-options.clone-warning</h3>
   <ng-template pTemplate>
     <div class="col-75 p-field-checkbox">
@@ -159,14 +193,14 @@
   </ng-template>
 </p-overlayPanel>
 
-<p-overlayPanel #cancelPanel>
+<p-overlayPanel [appendTo]="'body'" #cancelPanel>
   <ng-template pTemplate>
     <shared-warning-cancellation [warning]="warning" (closeAndAbortCancellation)="closeCancellation($event)" (statusChangeAction)="onStatusChangeAction.emit()">
     </shared-warning-cancellation>
   </ng-template>
 </p-overlayPanel>
 
-<p-overlayPanel [styleClass]="'reject-panel'" #rejectPanel>
+<p-overlayPanel [styleClass]="'reject-panel'" [appendTo]="'body'" #rejectPanel>
   <ng-template pTemplate>
     <div class="reject-panel__body">
       <h3>{{ ($any(warning)?.cancellationRequested ? 'detail.reject-cancellation' : 'detail.return-for-correction') | translate }}</h3>
@@ -188,7 +222,7 @@
 
 <p-confirmPopup></p-confirmPopup>
 
-<p-overlayPanel #addToFolderPanel>
+<p-overlayPanel [appendTo]="'body'" #addToFolderPanel>
   <ng-template pTemplate>
     <shared-add-notion-to-folder-selection [notionId]="warning?.id" (addingPanelClosed)="addingPanelClosed()" [notionType]="notionType">
     </shared-add-notion-to-folder-selection>

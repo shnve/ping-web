@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DiffusionTelexComponent } from '@admin-warning/components/steps/diffusion-step/diffusion-type/diffusion-telex/diffusion-telex.component';
 import { PrerequisitesStepComponent } from '@admin-warning/components/steps/prerequisites-step/prerequisites-step.component';
+import { getWarningBusinessRuleMessageKey } from '@admin-warning/components/steps/step.component';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -704,5 +705,52 @@ describe('PrerequisitesStepComponent', () => {
     ]);
     expect(component.refreshSelectedAreas).not.toHaveBeenCalled();
     done();
+  });
+
+  it('should block step 1 progression when typeDetails is selected but mandatory information-es is empty or whitespace', () => {
+    const subArea: SubArea = { id: 'area1', name: 'Costa Central', urn: '', internationalName: 'Central Coast', geom: null, subAreas: [] };
+    component.series = [{
+      ...serie,
+      maritimeService: { id: '69a6e75d-4b15-41e6-a65a-dc739f8e7d36' } as any,
+      mandatoryLanguages: ['es', 'en'],
+      optionalLanguages: [],
+      subAreas: [subArea]
+    }];
+    component.onSelectSerie('1');
+    component.selectedAreas = [subArea];
+    component.anForm.patchValue({
+      serie: '1',
+      selectedAreaControl: [subArea],
+      typeGeneral: 'AIDS_TO_NAVIGATION'
+    });
+
+    const partWithEmptyEs = {
+      information: { es: '', en: 'Buoy adrift.' },
+      typeDetails: ['BUOY_ADRIFT'],
+      dateRanges: [],
+      geometries: [],
+      affectedAreas: []
+    };
+    component.featureParts = [partWithEmptyEs];
+    component.selectedPart = partWithEmptyEs;
+
+    expect(component.hasValidInformationOrDetails(partWithEmptyEs)).toBeFalse();
+    expect(component.areFeaturePartsValid().get(0)).toBeFalse();
+    expect(component.saveForm()).toBeFalse();
+
+    partWithEmptyEs.information.es = '   ';
+    expect(component.hasValidInformationOrDetails(partWithEmptyEs)).toBeFalse();
+    expect(component.areFeaturePartsValid().get(0)).toBeFalse();
+    expect(component.saveForm()).toBeFalse();
+
+    partWithEmptyEs.information.es = 'Boya al garete.';
+    expect(component.hasValidInformationOrDetails(partWithEmptyEs)).toBeTrue();
+    expect(component.areFeaturePartsValid().get(0)).toBeTrue();
+    expect(component.saveForm()).toBeTrue();
+  });
+
+  it('should map mandatory language missing backend message to i18n rule key', () => {
+    expect(getWarningBusinessRuleMessageKey('At least one mandatory language is missing'))
+      .toEqual('message.error.api.warning-rules.mandatory-language-missing');
   });
 });

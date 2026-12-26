@@ -94,4 +94,25 @@ describe('PrivilegesService', () => {
     expect(access).toBeTrue();
   });
 
+  it('lee los permisos cargados por PermissionsProvider aunque PrivilegesService se haya instanciado antes', async () => {
+    const provider = TestBed.inject(PermissionsProvider);
+    // Antes de que termine APP_INITIALIZER (permissions === null), no lanza TypeError
+    expect(() => service.hasAccessToScope('warning', 'FUNCTIONAL_ADMIN')).not.toThrow();
+    expect(service.hasAccessToScope('warning', 'FUNCTIONAL_ADMIN')).toBeFalse();
+
+    const loadPromise = provider.load();
+    httpTestingController.expectOne('assets/permissions.json').flush({
+      permissions: [{
+        scope: 'warning',
+        access: { FUNCTIONAL_ADMIN: false, SERVICE_USER: true },
+        actions: [{ mgmtRule: 'DPC_07', label: 'creation', access: { FUNCTIONAL_ADMIN: false, SERVICE_USER: true } }]
+      }]
+    });
+    await loadPromise;
+
+    expect(service.hasAccessToScope('warning', 'FUNCTIONAL_ADMIN')).toBeFalse();
+    expect(service.hasAccessToScope('warning', 'SERVICE_USER')).toBeTrue();
+    expect(service.hasAccess('warning', 'creation', 'SERVICE_USER')).toBeTrue();
+  });
+
 });

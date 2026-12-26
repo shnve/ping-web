@@ -67,7 +67,8 @@ describe('MenuComponent not connected', () => {
       'menu.avurnav-notice',
       'menu.georegulation-visu',
       'menu.subscriptions',
-      'menu.contributions'
+      'menu.nav.contributions',
+      'menu.nav.bulletins'
     ];
 
     checkMenuItems(fixture, items);
@@ -143,12 +144,10 @@ describe('MenuComponent connected as public user', () => {
       'menu.avurnav-notice',
       'menu.georegulation-visu',
       'menu.subscriptions',
-      'menu.contributions',
-      'menu.admin.contributions',
-      'menu.admin.new-contribution',
-      'menu.survey.my-surveys',
-      'menu.survey.new-test',
-      'menu.survey.new-deposit'
+      'menu.nav.contributions',
+      'menu.nav.my-contributions',
+      'menu.nav.new-contribution',
+      'menu.nav.bulletins'
     ];
 
     checkMenuItems(fixture, items);
@@ -229,18 +228,25 @@ describe('MenuComponent connected as functional admin', () => {
       'menu.home',
       'menu.avurnav-notice',
       'menu.georegulation-visu',
+      'menu.nav.bulletins',
       'menu.admin.title',
-      'menu.admin.area',
-      'menu.admin.maritime-entity',
-      'menu.admin.serie',
-      'menu.admin.maritime-service',
-      'menu.admin.sub-area',
-      'menu.admin.pro-user',
-      'menu.admin.public-user',
-      'menu.admin.static-page',
-      'menu.admin.static-file',
-      'menu.admin.static-logo',
-      'menu.admin.static-section'
+      'menu.nav.group-organization',
+      'menu.nav.maritime-services',
+      'menu.nav.maritime-entities',
+      'menu.nav.areas',
+      'menu.nav.sub-areas',
+      'menu.nav.series',
+      'menu.nav.group-users',
+      'menu.nav.pro-users',
+      'menu.nav.public-users',
+      'menu.nav.group-portal',
+      'menu.nav.static-pages',
+      'menu.nav.static-files',
+      'menu.nav.static-logos',
+      'menu.nav.static-sections',
+      'menu.nav.cartography',
+      'menu.nav.s124-secom',
+      'menu.nav.distribution-recipients'
     ];
 
     checkMenuItems(fixture, items);
@@ -347,28 +353,28 @@ describe('MenuComponent connected as service user', () => {
       'menu.avurnav-notice',
       'menu.georegulation-visu',
       'menu.subscriptions',
-      'menu.contributions',
-      'menu.admin.contributions',
-      'menu.admin.new-contribution',
-      'menu.survey.my-surveys',
-      'menu.survey.new-test',
-      'menu.survey.new-deposit',
+      'menu.nav.contributions',
+      'menu.nav.my-contributions',
+      'menu.nav.new-contribution',
+      'menu.nav.bulletins',
       'menu.folders',
       'menu.admin.folders-followed',
       'menu.admin.folders',
       'menu.admin.new-folder',
-      'menu.admin-warning.management',
-      'menu.admin-warning.tables',
-      'menu.admin-warning.creation',
-      'menu.georegulation.manage',
-      'menu.georegulation.tables',
-      'menu.georegulation.creation',
+      'menu.nav.management',
+      'menu.nav.group-warnings',
+      'menu.nav.warning-tables',
+      'menu.nav.warning-creation',
+      'menu.nav.group-georegulations',
+      'menu.nav.georegulation-tables',
+      'menu.nav.georegulation-creation',
       'menu.admin.title',
-      'menu.admin.area',
-      'menu.admin.maritime-entity',
-      'menu.admin.serie',
-      'menu.admin.maritime-service',
-      'menu.admin.sub-area'
+      'menu.nav.group-organization',
+      'menu.nav.maritime-services',
+      'menu.nav.maritime-entities',
+      'menu.nav.areas',
+      'menu.nav.sub-areas',
+      'menu.nav.series'
     ];
 
     checkMenuItems(fixture, items);

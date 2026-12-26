@@ -256,6 +256,10 @@ export class WarningModalComponent extends DetailsModalComponent implements OnIn
     if (!isApprover) {
       return false;
     }
+    const currentUserId = this.authService.getAuthenticatedUser()?.id;
+    if (currentUserId && warning.approvalRequestedById && currentUserId === warning.approvalRequestedById) {
+      return false;
+    }
     if (warning.status === listWarningStatus.PENDING_APPROVAL) {
       return !!warning.canBePublished;
     }
@@ -265,6 +269,10 @@ export class WarningModalComponent extends DetailsModalComponent implements OnIn
   checkIfCanReject(warning: AdminJsonWarning): boolean {
     const isApprover = this.authService.hasAnyRoleOnService([ServiceRole.SERVICE_APPROVER], warning.serviceId);
     if (!isApprover) {
+      return false;
+    }
+    const currentUserId = this.authService.getAuthenticatedUser()?.id;
+    if (currentUserId && warning.approvalRequestedById && currentUserId === warning.approvalRequestedById) {
       return false;
     }
     return warning.status === listWarningStatus.PENDING_APPROVAL
@@ -307,7 +315,13 @@ export class WarningModalComponent extends DetailsModalComponent implements OnIn
   }
 
   checkIfCanCancel(warning: AdminJsonWarning): boolean {
-    return this.checkIfActionIsAvailableAccordingStatus(warning, listWarningStatus.PUBLISHED) && !warning.cancellationRequested;
+    if (warning?.status !== listWarningStatus.PUBLISHED || !!warning.cancellationRequested) {
+      return false;
+    }
+    return this.authService.hasAnyRoleOnService(
+      [ServiceRole.SERVICE_ADMIN, ServiceRole.SERVICE_OPERATOR, ServiceRole.SERVICE_APPROVER],
+      warning.serviceId
+    );
   }
 
   checkIfActionIsAvailableAccordingStatus(warning: AdminJsonWarning, expectedStatus: string): boolean {
@@ -367,11 +381,12 @@ export class WarningModalComponent extends DetailsModalComponent implements OnIn
     );
   }
 
-  confirmApprove(event: Event): void {
+  confirmApprove(event: Event, anchorEl?: HTMLElement): void {
     const isCancellation = !!(this.warning as Partial<AdminWarning>)?.cancellationRequested;
     const confirmKey = isCancellation ? 'detail.approve-cancellation-confirm' : 'detail.approve-publication-confirm';
+    const target = anchorEl || this.manageButton?.nativeElement || (event?.currentTarget as HTMLElement);
     this.confirmationService.confirm({
-      target: this.manageButton.nativeElement,
+      target,
       message: this.translate.instant(confirmKey),
       icon: 'pi pi-check-circle',
       accept: () => {
@@ -399,9 +414,10 @@ export class WarningModalComponent extends DetailsModalComponent implements OnIn
     );
   }
 
-  openRejectPanel(event: Event): void {
+  openRejectPanel(event: Event, anchorEl?: HTMLElement): void {
     this.rejectionCommentInput = '';
-    this.rejectPanel.show(event, this.manageButton.nativeElement);
+    const target = anchorEl || this.manageButton?.nativeElement || (event?.currentTarget as HTMLElement);
+    this.rejectPanel.show(event, target);
   }
 
   cancelReject(): void {
@@ -493,8 +509,9 @@ export class WarningModalComponent extends DetailsModalComponent implements OnIn
       });
   }
 
-  confirmCancel(event: Event): void {
-    this.cancelPanel.show(event, this.manageButton.nativeElement);
+  confirmCancel(event: Event, anchorEl?: HTMLElement): void {
+    const target = anchorEl || this.manageButton?.nativeElement || (event?.currentTarget as HTMLElement);
+    this.cancelPanel.show(event, target);
   }
 
   confirmAddNotionToFolder(event: Event): void {
@@ -522,9 +539,12 @@ export class WarningModalComponent extends DetailsModalComponent implements OnIn
       });
   }
 
-  closeCancellation(cancelled: boolean): void {
+  closeCancellation(aborted: boolean): void {
     this.cancelPanel.hide();
-    this.canCancel = cancelled;
+    if (!aborted) {
+      this.canCancel = false;
+      this.buildManagementMenu();
+    }
   }
 
   addingPanelClosed(): void {
@@ -649,11 +669,12 @@ export class WarningModalComponent extends DetailsModalComponent implements OnIn
 
     if (this.canCancel) {
       this.items.push({
-        label: this.translate.instant('detail.cancel'),
+        label: this.translate.instant('detail.request-cancellation'),
+        icon: 'pi pi-ban',
         command: (event: any) => {
           this.confirmCancel(event.originalEvent);
         },
-        title: this.translate.instant('detail.cancel')
+        title: this.translate.instant('detail.request-cancellation')
       });
     }
 

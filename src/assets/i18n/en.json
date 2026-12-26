@@ -171,7 +171,10 @@
       "static-logos": "Static images",
       "static-sections": "Static sections",
       "cartography": "Cartography (GeoPDF / TIFF)",
-      "data-services": "Data services"
+      "s124-secom": "S-124 / SECOM Governance",
+      "distribution-recipients": "Email distribution",
+      "data-services": "Data services",
+      "bulletins": "Bulletins"
     },
     "home": "Home",
     "avurnav-notice": "Warnings and notices",
@@ -212,6 +215,8 @@
       "static-logo": "Static images list",
       "static-section": "Static sections list",
       "cartography": "Cartography Management (GeoPDF / TIFF)",
+      "s124-secom": "S-124 / SECOM Cryptographic Governance",
+      "distribution-recipients": "Automated Email Distribution (English PDF / S-124)",
       "contributions": "Contributions",
       "new-contribution": "New contribution",
       "service-contribution": "{{service}} contributions",
@@ -1303,6 +1308,7 @@
         "title": "Your credentials",
         "email": "Email address (mandatory)",
         "password": "Password (mandatory)",
+        "password-allowed-specials": "Requirements: At least 10 characters, including at least one uppercase letter, one lowercase letter, one number and one allowed special character: ! @ # $ % ^ & * ( ) - _ = + . , ? (different from your email and without /, \\, spaces, quotes or other symbols).",
         "identifier": "Identifier (nickname)"
       },
       "information": {
@@ -1345,7 +1351,7 @@
       "submit": "Submit",
       "errors": {
         "email-invalid": "Please enter valid email",
-        "password-invalid": "The password must have at least 10 characters, one uppercase letter, one lowercase letter, one number and one symbol",
+        "password-invalid": "The password must have at least 10 characters, include at least one uppercase letter (A-Z), one lowercase letter (a-z), one number (0-9) and one allowed special character (! @ # $ % ^ & * ( ) - _ = + . , ?), without /, \\, spaces, quotes or other symbols.",
         "firstName-invalid": "Please enter your first name",
         "lastName-invalid": "Please enter your last name",
         "role-invalid": "Please enter a role",
@@ -1356,23 +1362,24 @@
         "captcha-invalid": "Please enter valid answer to captcha",
         "enum.user-creation-error-message": {
           "user-already-exists": "Account already exists with this email",
-          "password-policy-not-met": "Password is not authorized or has already been used",
+          "password-policy-not-met": "The password does not meet the security policy: it must have at least 10 characters with uppercase, lowercase, a number and at least one allowed symbol (! @ # $ % ^ & * ( ) - _ = + . , ?), and must not match your email, common passwords or recently used passwords.",
           "unknown-error": "Unknown error during creation"
         },
         "network-error": "Client-side or network error",
         "unhandled-error": "Unhandled unknown server-side error"
       },
       "p-password-component": {
-        "prompt-label": "...",
+        "prompt-label": "Enter a strong password (at least 10 characters)",
         "weak-label": "Weak",
         "medium-label": "Medium",
         "strong-label": "Strong",
         "footer": {
-          "tip1": "At least one lowercase",
-          "tip2": "At least one uppercase",
-          "tip3": "At least one numeric",
-          "tip4": "Minimum 10 characters",
-          "tip5": "At least one symbol (e.g. ! @ # $ %)"
+          "tip1": "At least one lowercase letter (a-z)",
+          "tip2": "At least one uppercase letter (A-Z)",
+          "tip3": "At least one number (0-9)",
+          "tip4": "At least 10 characters",
+          "tip5": "At least one allowed special character: ! @ # $ % ^ & * ( ) - _ = + . , ?",
+          "tip6": "Different from your email, non-common, and without /, \\, spaces, quotes or other symbols"
         }
       },
       "modal": {
@@ -1788,6 +1795,13 @@
     "cancel-success": "The warning has been cancelled",
     "cancel-request-success": "The cancellation request has been sent for approval",
     "cancel-error": "The warning failed to be cancelled",
+    "request-cancellation": "Request cancellation",
+    "request-cancellation-direct-choice": "Request direct cancellation (requires approval)",
+    "create-cancellation-draft-choice": "Create cancellation warning draft",
+    "create-replacement-draft-choice": "Create replacement notice draft",
+    "cancellation-reason-label": "Cancellation request reason (optional)",
+    "cancellation-reason-placeholder": "Describe the operational reason for cancellation for the approver...",
+    "cancellation-reason-note": "Reason",
     "request-approval": "Request approval",
     "request-approval-confirm": "You are about to submit this draft for approval, are you sure?",
     "request-approval-success": "The draft has been submitted for approval",
@@ -2131,6 +2145,7 @@
     "error.api.warning-rules.locality-not-in-serie": "One of the localities does not belong to the sub-areas of the serie.",
     "error.api.warning-rules.linked-warnings-invalid": "One of the linked warnings (cancelled, replaced or referenced) is not valid for this serie.",
     "error.api.warning-rules.part-without-information": "Each part must have information or details.",
+    "error.api.warning-rules.mandatory-language-missing": "Each part must include text in all mandatory languages of the series.",
     "error.api.warning-rules.status-not-editable": "The warning is no longer a draft and cannot be modified.",
     "error.api.cannot-create-warning-model": "Unable to create the model warning",
     "error.api.cannot-update-warning-model": "Unable to update the model warning",
@@ -2175,7 +2190,7 @@
     "error.api.pro-user-keycloak-account-not-found": "This user’s login account does not exist in Keycloak. It must be created again so the user can sign in.",
     "error.api.pro-user-email-already-used": "A login account with that email address already exists.",
     "success.api.password-updated": "Password was updated",
-    "error.api.password-updated": "Password was not updated (must be different from the last 3 used)",
+    "error.api.password-updated": "Password was not updated (use only allowed special characters ! @ # $ % ^ & * ( ) - _ = + . , ? and a password different from the last 5 used)",
     "success.api.account-updated": "Account was updated",
     "error.api.account-updated": "Account was not updated",
     "error.api.account-saved": "The account was not saved",
@@ -3629,8 +3644,8 @@
           "add-periods": "Insert periods",
           "add-in-effect-warnings": "Insert in-effect warnings",
           "add-type-expression": "Insert type expression",
-          "add-affected-charts": "Insert affected charts",
-          "affected-charts": "Affected charts",
+          "add-affected-charts": "Insert affected nautical charts",
+          "affected-charts": "Affected nautical charts",
           "affected-charts-placeholder": "Ex: VE-100, VE-301",
           "select-type-expression": "Select type expression",
           "radiusDistanceUnit": "Circle radius unit",
@@ -3795,5 +3810,274 @@
     },
     "required-note": "Fields marked with * are required.",
     "delete-range": "Delete range"
+  },
+  "secom-governance": {
+    "title": "IHO S-124 / SECOM Cryptographic Governance",
+    "subtitle": "Public X.509 status of the SHOMAR institutional keystore, bulk re-signing of in-force navigational warnings and auditable signature log",
+    "actions": {
+      "refresh": "Refresh status"
+    },
+    "alerts": {
+      "embedded-keystore-title": "Embedded test keystore active",
+      "embedded-keystore-detail": "The server is currently using the embedded test certificate keystore bundled with the application (valid for pre-operational validation). Full production operation must point to the external institutional keystore.",
+      "keystore-unavailable-title": "Certificate keystore unavailable or incomplete",
+      "keystore-unavailable-detail": "Unable to validate all active signing certificates on the server. Verify the cryptographic keystore configuration before triggering a bulk re-signing.",
+      "validity-warning-title": "X.509 certificate validity notice",
+      "validity-warning-detail": "One or more certificates are expiring soon, expired, or missing. Review the details below to plan rotation and subsequent re-signing."
+    },
+    "certificates": {
+      "card-title": "Active X.509 Certificates Status (S-100 Part 15 and SECOM v1)",
+      "card-subtitle": "Public verification metadata of the active institutional certificate on the server",
+      "s100-algorithm": "S-100 Algorithm",
+      "secom-algorithm": "SECOM Profile",
+      "checked-at": "Checked",
+      "alias": "Alias",
+      "subject": "Subject DN",
+      "issuer": "Issuer DN",
+      "serial": "Serial Number (Hex)",
+      "algorithm": "Algorithm and public key",
+      "validity-window": "Validity window",
+      "days-remaining": "Remaining time",
+      "days-unit": "days",
+      "sha256": "SHA-256 Fingerprint",
+      "missing-detail": "No valid X.509 certificate was found for this alias in the active keystore.",
+      "roles": {
+        "S100_SIGNING": "S-100 / S-124 Data Signer",
+        "S100_CA": "S-100 Root Certificate Authority",
+        "SECOM_SIGNING": "SECOM v1 Transport Signer",
+        "SECOM_CA": "SECOM Root Certificate Authority"
+      },
+      "validity": {
+        "VALID": "In force",
+        "EXPIRING_SOON": "Expiring soon (<= 30d)",
+        "EXPIRED": "Expired",
+        "NOT_YET_VALID": "Not yet valid",
+        "MISSING": "Missing"
+      }
+    },
+    "resign": {
+      "card-title": "Bulk Re-signing of In-Force S-124 Navigational Warnings",
+      "card-subtitle": "Atomic regeneration of Exchange Set (.ZIP) packages and SECOM signatures upon certificate installation or rotation",
+      "explanation": "This action atomically regenerates and re-signs all S-124 Exchange Sets (ES / EN) for published in-force navigational warnings using the active institutional certificate on the server, without altering editorial statuses or bypassing the four-eyes approval rule.",
+      "button-label": "Re-sign in-force warnings",
+      "button-loading": "Re-signing S-124 packages...",
+      "confirm-header": "Confirm bulk S-124 re-signing",
+      "confirm-message": "Do you confirm regenerating and re-signing all S-124 packages (ES and EN) for published in-force navigational warnings using the active institutional certificate on the server? This operation will be recorded in the auditable signature log.",
+      "confirm-accept": "Yes, run bulk re-signing",
+      "confirm-reject": "Cancel",
+      "last-result-title": "Summary of the latest batch executed in this session",
+      "filter-batch": "Filter audit log by this batch",
+      "metric-batch": "Batch ID",
+      "metric-eligible": "Eligible S-124 warnings",
+      "metric-skipped": "Skipped national notices (non S-124)",
+      "metric-packages-ok": "Re-signed packages",
+      "metric-packages-failed": "Packages with isolated failure",
+      "metric-duration": "Duration"
+    },
+    "audit": {
+      "card-title": "IHO Auditable Digital Signature Log",
+      "card-subtitle": "Immutable evidence of initial publication signatures and administrative bulk re-signing batches",
+      "empty": "No signature audit records match the selected filters.",
+      "filters": {
+        "operation-label": "Operation type",
+        "status-label": "Outcome",
+        "all-operations": "All operations",
+        "all-statuses": "All statuses",
+        "active-batch": "Filtered batch",
+        "clear-batch": "Clear batch filter"
+      },
+      "operation": {
+        "PUBLISH": "Initial publication",
+        "RESIGN": "Bulk re-signing"
+      },
+      "status": {
+        "SUCCESS": "Succeeded",
+        "FAILED": "Failed"
+      },
+      "table": {
+        "signed-at": "Date / Time (UTC and local)",
+        "operation": "Operation / Batch",
+        "status": "Status",
+        "dataset": "Warning / Dataset",
+        "certificates": "Certificates (Serial / Subject)",
+        "hashes": "Digests (GML / ZIP)",
+        "actor": "Actor",
+        "batch": "Batch"
+      }
+    },
+    "messages": {
+      "error-summary": "S-124 / SECOM Governance",
+      "certificates-load-error": "Unable to retrieve active certificates status.",
+      "audit-load-error": "Unable to load the auditable signature log.",
+      "resign-success-summary": "Bulk re-signing completed",
+      "resign-success-detail": "Successfully re-signed {{packages}} S-124 packages across {{warnings}} in-force navigational warnings ({{skipped}} non-S-124 notices skipped).",
+      "resign-partial-summary": "Re-signing completed with warnings",
+      "resign-partial-detail": "Re-signed {{success}} packages and {{failed}} had isolated failures (preserving their previous packages intact). Check the audit log for details.",
+      "already-in-progress-summary": "Re-signing already in progress",
+      "already-in-progress-detail": "A bulk S-124 re-signing operation is already running. Please wait until it finishes before starting another.",
+      "keystore-unavailable-detail": "The active certificate keystore is unavailable on the server (503). No existing packages were modified.",
+      "keystore-invalid-detail": "The active certificate keystore has missing aliases, invalid keys, or expired certificates. No existing packages were modified.",
+      "forbidden-detail": "You do not hold functional administrator privileges to perform this operation.",
+      "resign-generic-error-detail": "An error occurred while processing the bulk S-124 re-signing. Please check certificate status and the audit log."
+    }
+  },
+  "distribution-recipients": {
+    "title": "Automated Email Distribution (English PDF / S-124)",
+    "subtitle": "Manage external agencies and institutions subscribed to automated English PDF bulletins and S-124 Exchange Sets upon publication or cancellation of in-force warnings and notices.",
+    "card": {
+      "title": "Configured recipients",
+      "subtitle": "Each active recipient receives an individual email in English with the attachments matching their subscribed series."
+    },
+    "actions": {
+      "refresh": "Refresh",
+      "create": "New recipient",
+      "edit": "Edit recipient",
+      "delete": "Delete recipient",
+      "activate": "Enable delivery",
+      "deactivate": "Pause delivery",
+      "apply-search": "Search",
+      "clear-filters": "Clear",
+      "cancel": "Cancel",
+      "save": "Save recipient"
+    },
+    "filters": {
+      "search-label": "Search institution or email",
+      "search-placeholder": "E.g. NAVAREA IV, contact@agency.org...",
+      "status-label": "Status",
+      "format-label": "Delivery format",
+      "all-statuses": "All statuses",
+      "all-formats": "All formats"
+    },
+    "formats": {
+      "PDF": "PDF only (EN)",
+      "S124": "S-124 only (.ZIP EN)",
+      "BOTH": "Both (PDF + S-124 EN)"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "series-badge": {
+      "s124-and-pdf": "S-124 + PDF",
+      "pdf-only": "PDF only",
+      "s124-short": "S-124/PDF",
+      "pdf-short": "PDF"
+    },
+    "table": {
+      "name": "Institution / Recipient",
+      "email": "Email address",
+      "series": "Subscribed series",
+      "format": "Format",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No automated distribution recipients match the selected filters."
+    },
+    "dialog": {
+      "create-title": "Register automated distribution recipient",
+      "edit-title": "Edit automated distribution recipient"
+    },
+    "form": {
+      "name-label": "Institution or person name",
+      "name-placeholder": "E.g. NAVAREA IV Coordinator / US NGA",
+      "email-label": "Destination email address",
+      "email-placeholder": "navsafety@agency.org",
+      "series-label": "Subscribed series",
+      "series-placeholder": "Select one or more series",
+      "format-label": "Attachment format (English)",
+      "active-label": "Active recipient for automated deliveries",
+      "english-attachments-note": "Emails and attachments (PDF bulletin and S-124 .ZIP package) are always generated in English (EN). Upon cancellation, the official English cancellation PDF bulletin is attached.",
+      "both-mixed-note": "You selected 'Both' including series that do not produce S-124 (Notices to Mariners): for those series, only the English PDF bulletin will be sent automatically."
+    },
+    "confirm-delete": {
+      "header": "Confirm recipient deletion",
+      "message": "Do you want to permanently remove '{{name}}' ({{email}}) from automated email distribution?",
+      "accept": "Yes, delete",
+      "reject": "Cancel"
+    },
+    "messages": {
+      "error-summary": "Email distribution",
+      "success-summary": "Email distribution",
+      "load-error": "Unable to load distribution recipients.",
+      "series-load-error": "Unable to retrieve available series.",
+      "created-detail": "Automated distribution recipient registered successfully.",
+      "updated-detail": "Distribution recipient updated successfully.",
+      "activated-detail": "Automated deliveries enabled for recipient.",
+      "deactivated-detail": "Automated deliveries paused for recipient.",
+      "deleted-detail": "Distribution recipient deleted successfully.",
+      "email-duplicate": "A recipient with that email address is already registered.",
+      "s124-unsupported": "Cannot select 'S-124 only' because none of the chosen series generates English S-124 packages. Choose 'PDF only' or 'Both', or include an S-124 series.",
+      "email-invalid": "Please enter a valid email address.",
+      "series-required": "Please select at least one series.",
+      "name-required": "Please enter the institution or recipient name (max. 200 characters).",
+      "not-found": "The requested recipient no longer exists.",
+      "save-generic-error": "Unable to complete the operation on the recipient. Please verify the fields and try again."
+    }
+  },
+  "bulletins-page": {
+    "eyebrow": "PISAC · Official Historical Archive",
+    "title": "Monthly and Annual Bulletins",
+    "lead": "Browse and download the <strong>official historical bulletins of SHOMAR Venezuela</strong> compiling all navigational warnings and notices to mariners published in each period, including both publications <strong>in force</strong> and those <strong>cancelled</strong>.",
+    "badges": {
+      "historical": "In force and cancelled",
+      "utc": "Official UTC coverage",
+      "pdf": "PDF bulletin with cover"
+    },
+    "periodicity": {
+      "monthly": "Monthly Bulletins",
+      "annual": "Annual Bulletins"
+    },
+    "filters": {
+      "year-label": "Year",
+      "all-years": "All years",
+      "serie-label": "Series",
+      "all-series": "All series",
+      "status-label": "Status",
+      "all-statuses": "All statuses"
+    },
+    "months": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
+    "card": {
+      "annual-title": "Annual Bulletin {{year}}",
+      "monthly-title": "{{month}} {{year}}",
+      "total": "{{count}} publications",
+      "total-single": "1 publication",
+      "in-force": "{{count}} in force",
+      "cancelled": "{{count}} cancelled",
+      "view-items": "View publications",
+      "hide-items": "Hide publications",
+      "download-pdf": "Download PDF",
+      "downloading-pdf": "Generating PDF…"
+    },
+    "items": {
+      "number": "Number",
+      "area": "General area / Locality",
+      "category": "Category",
+      "published-utc": "Published (UTC)",
+      "status": "Status",
+      "status-in-force": "In force",
+      "status-cancelled": "Cancelled",
+      "cancelled-on": "Cancelled: {{date}}",
+      "view-detail": "View detail",
+      "empty": "No publications match the selected filter in this period.",
+      "loading": "Loading period publications…"
+    },
+    "states": {
+      "loading": "Loading available periods…",
+      "error": "Unable to load available bulletins. Please try again shortly.",
+      "empty": "No historical publications are registered yet for the selected criteria.",
+      "download-error": "Unable to download the PDF bulletin right now. Please try again."
+    }
   }
 }
