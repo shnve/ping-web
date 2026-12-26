@@ -1,42 +1,70 @@
-<div class="cancel-panel-choices" [ngSwitch]="cancellationWorkflow">
-  <h3 translate>detail.manage-options.cancel-warning</h3>
-  <div class="p-field-checkbox" *ngSwitchCase="'NAVAREA_OR_COASTAL_WARNING'">
-    <p-checkbox [(ngModel)]="workflowCreationSettings.shouldCreateCancellationWarning" binary="true" inputId="shouldCreateCancellationWarning"
-                [label]="'detail.create-cancellation-warning-confirm' | translate"
-    ></p-checkbox>
-  </div>
-  <div class="form-group" *ngSwitchCase="'LOCAL_NAVIGATIONAL_WARNING'">
+<div class="cancel-panel">
+  <h3>{{ 'detail.request-cancellation' | translate }}</h3>
+
+  <div class="cancel-panel-choices">
     <div class="p-field-radiobutton">
-      <p-radioButton id="createReplacementNotice" name="cancellationChoice" value="createReplacementNotice"
-                     [label]="'detail.create-replacement-notice-choice' | translate"
-                     [(ngModel)]="workflowCreationSettings.cancellationChoice" ngDefaultControl
-      ></p-radioButton>
+      <p-radioButton inputId="cancelWarningDirect"
+                     name="cancellationChoice"
+                     value="cancelWarning"
+                     data-testid="choice-cancel-direct"
+                     [label]="'detail.request-cancellation-direct-choice' | translate"
+                     [(ngModel)]="workflowCreationSettings.cancellationChoice"
+                     ngDefaultControl>
+      </p-radioButton>
     </div>
-    <div class="p-field-radiobutton">
-      <p-radioButton id="createCancellationWarning" name="cancellationChoice" value="createCancellationWarning"
-                     [label]="'detail.create-cancellation-warning-choice' | translate"
-                     [(ngModel)]="workflowCreationSettings.cancellationChoice" ngDefaultControl
-      ></p-radioButton>
+
+    <div class="p-field-radiobutton" *ngIf="canOfferCancellationWarningDraft">
+      <p-radioButton inputId="createCancellationWarningDraft"
+                     name="cancellationChoice"
+                     value="createCancellationWarning"
+                     data-testid="choice-create-cancellation-draft"
+                     [label]="'detail.create-cancellation-draft-choice' | translate"
+                     [(ngModel)]="workflowCreationSettings.cancellationChoice"
+                     ngDefaultControl>
+      </p-radioButton>
     </div>
-    <div class="p-field-radiobutton">
-      <p-radioButton id="cancelWarning" name="cancellationChoice" value="cancelWarning"
-                     [label]="'detail.cancel-warning-choice' | translate"
-                     [(ngModel)]="workflowCreationSettings.cancellationChoice" ngDefaultControl
-      ></p-radioButton>
+
+    <div class="p-field-radiobutton" *ngIf="canOfferReplacementNoticeDraft">
+      <p-radioButton inputId="createReplacementNoticeDraft"
+                     name="cancellationChoice"
+                     value="createReplacementNotice"
+                     data-testid="choice-create-replacement-draft"
+                     [label]="'detail.create-replacement-draft-choice' | translate"
+                     [(ngModel)]="workflowCreationSettings.cancellationChoice"
+                     ngDefaultControl>
+      </p-radioButton>
     </div>
   </div>
-  <div class="p-field-checkbox" *ngSwitchCase="'NOTICE_OR_NOTICETP'">
-    <p-checkbox [(ngModel)]="workflowCreationSettings.shouldCreateReplacementNotice" binary="true" inputId="shouldCreateReplacementNotice"
-                [label]="'detail.create-replacement-notice-confirm' | translate"
-    ></p-checkbox>
+
+  <div class="cancel-panel__reason" *ngIf="workflowCreationSettings?.cancellationChoice === 'cancelWarning'">
+    <label for="cancellationReasonTextarea" class="cancel-panel__reason-label">
+      {{ 'detail.cancellation-reason-label' | translate }}
+    </label>
+    <textarea id="cancellationReasonTextarea"
+              class="fr-input cancel-panel__reason-textarea"
+              data-testid="cancellation-reason-input"
+              rows="3"
+              maxlength="500"
+              [(ngModel)]="workflowCreationSettings.cancellationComment"
+              [placeholder]="'detail.cancellation-reason-placeholder' | translate">
+    </textarea>
   </div>
-  <div *ngSwitchDefault></div>
-</div>
-<div class="actions">
-  <button pButton type="button" class="p-button-sm p-button-secondary" [label]="'detail.clone-cancel' | translate"
-          (click)="cancel()"
-  ></button>
-  <button pButton type="button" class="p-button-sm" [label]="'detail.clone-confirm' | translate"
-          (click)="confirm()"
-  ></button>
+
+  <div class="actions">
+    <button pButton
+            type="button"
+            class="p-button-sm p-button-secondary"
+            [disabled]="isSubmitting"
+            [label]="'detail.clone-cancel' | translate"
+            (click)="cancel()">
+    </button>
+    <button pButton
+            type="button"
+            data-testid="confirm-cancellation-btn"
+            class="p-button-sm p-button-danger"
+            [disabled]="isSubmitting"
+            [label]="'detail.clone-confirm' | translate"
+            (click)="confirm()">
+    </button>
+  </div>
 </div>

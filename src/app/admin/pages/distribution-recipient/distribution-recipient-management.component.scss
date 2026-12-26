@@ -76,11 +76,23 @@
   flex-direction: column;
   gap: 1rem;
   padding-top: 0.5rem;
+  min-width: 0;
+
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+
+    @media (max-width: 640px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 
   &__field {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
+    min-width: 0;
 
     label {
       font-weight: 600;
@@ -141,5 +153,48 @@
     background-color: #f0f9ff;
     border: 1px solid #bae6fd;
     color: #0c4a6e;
+  }
+}
+
+// PISAC: anular width:auto y max-width:40vw globales sobre p-multiSelect en modo chip para permitir wrapping limpio sin scroll horizontal
+:host ::ng-deep .recipient-form {
+  p-multiselect,
+  .p-multiselect,
+  .p-multiselect.p-component.p-inputwrapper.p-multiselect-chip {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .p-multiselect-label-container {
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .p-multiselect.p-multiselect-chip .p-multiselect-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.5rem;
+    padding: 0.45rem 0.75rem;
+    white-space: normal;
+  }
+
+  .p-multiselect.p-multiselect-chip .p-multiselect-token {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    margin-right: 0;
+    white-space: normal;
+  }
+
+  .p-multiselect.p-multiselect-chip .p-multiselect-token-label {
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+
+  .p-multiselect.p-multiselect-chip .p-multiselect-token-icon {
+    flex-shrink: 0;
   }
 }

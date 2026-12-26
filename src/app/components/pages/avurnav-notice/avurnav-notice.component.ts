@@ -259,6 +259,15 @@ export class AvurnavNoticeComponent implements OnInit, OnDestroy, OnChangeLang {
     this.showModal = true;
   }
 
+  onStatusChangeAction(): void {
+    this.showModal = false;
+    if (this.visualisationMode === VisualizationMode.TABLE) {
+      this.loadTableWarnings();
+    } else {
+      this.loadMapWarnings(this.mapFilterState.getValues());
+    }
+  }
+
   /** PISAC (F4): aviso elegido en la lista del mapa → centrar el mapa en sus geometrías y abrir el detalle. */
   onWarningListSelect(warning: MapWarning): void {
     this.focusFeaturesOnMap([...(warning.geometries ?? []), ...(warning.affectedAreas ?? [])]);

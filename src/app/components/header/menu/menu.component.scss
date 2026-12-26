@@ -96,6 +96,7 @@ a {
 
     ul.p-menubar-root-list {
       flex-wrap: nowrap;
+      flex: 1 1 auto;
     }
 
     // ---- Ítems de primer nivel (texto blanco sobre marino) ----
@@ -149,10 +150,6 @@ a {
 
           .p-menuitem-text {
             color: $menuText;
-
-            &:hover {
-              color: $menuText;
-            }
           }
 
           // Subrayado naranja del ítem activo
@@ -186,10 +183,6 @@ a {
     }
 
     // ---- Opción B2: separador consulta | trabajo y Administración a la derecha ----
-    ul.p-menubar-root-list {
-      flex: 1 1 auto;
-    }
-
     .p-menubar-root-list > li.p-menuitem.pisac-menu-work-start {
       position: relative;
       margin-left: 0.5rem;
@@ -210,8 +203,26 @@ a {
       margin-left: auto;
     }
 
-    // ---- Submenús: íconos y encabezados de grupo ----
+    @media (min-width: 961px) {
+      .pisac-menu-end > p-menubarsub > .p-submenu-list {
+        right: 0;
+        left: auto;
+      }
+    }
+
+    // ---- Submenús desplegables: íconos, grupos y scroll interno (PISAC) ----
     .p-submenu-list {
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      box-shadow: var(--pisac-shadow-md);
+      border-top: 3px solid $menuActiveBar;
+      padding: 0.25rem 0;
+      max-height: calc(100vh - #{$bannerHeight + $navmenuHeight + 16px});
+      max-height: calc(100dvh - #{$bannerHeight + $navmenuHeight + 16px});
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      min-width: 15.5rem;
+      width: max-content;
+
       .p-menuitem-icon {
         color: $menuSubIcon;
         font-size: 0.9rem;
@@ -224,8 +235,7 @@ a {
         margin: 0.35rem 0;
       }
 
-      li.pisac-menu-group,
-      li.pisac-menu-group.p-disabled {
+      li.pisac-menu-group {
         opacity: 1;
         pointer-events: none;
 
@@ -253,14 +263,6 @@ a {
           width: auto;
         }
       }
-    }
-
-    // ---- Submenús desplegables (fondo blanco, texto tinta) ----
-    .p-submenu-list {
-      border-radius: 0 0 var(--radius-md) var(--radius-md);
-      box-shadow: var(--pisac-shadow-md);
-      border-top: 3px solid $menuActiveBar;
-      padding: 0.25rem 0;
 
       .p-menuitem-content {
         .p-menuitem-link {
@@ -390,6 +392,17 @@ a {
         // Menú móvil desplegado: lista blanca con texto tinta
         &.p-menubar-mobile-active .p-menubar-root-list {
           background: #ffffff;
+          max-height: calc(100vh - #{$mobileBannerHeight + $navmenuHeight});
+          max-height: calc(100dvh - #{$mobileBannerHeight + $navmenuHeight});
+          overflow-y: auto;
+          overscroll-behavior: contain;
+
+          .p-submenu-list {
+            max-height: none;
+            overflow-y: visible;
+            min-width: 0;
+            width: 100%;
+          }
 
           > li.p-menuitem > .p-menuitem-content > a.p-menuitem-link {
             .p-menuitem-text,

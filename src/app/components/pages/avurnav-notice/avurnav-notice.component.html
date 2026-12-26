@@ -134,6 +134,7 @@
   </div>
   <shared-warning-modal *ngIf="showModal" #modal
                      (onClose)="showModal = false"
+                     (onStatusChangeAction)="onStatusChangeAction()"
                      [mainWarningsParts]="warnings"
                      [drawer]="visualisationMode === 'map'"
                      (focusFeatures)="focusFeaturesOnMap($event)"

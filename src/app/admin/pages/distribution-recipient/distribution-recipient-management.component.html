@@ -195,35 +195,39 @@
             [modal]="true"
             [draggable]="false"
             [resizable]="false"
-            [style]="{ width: '620px', maxWidth: '95vw' }"
+            styleClass="recipient-dialog"
+            [breakpoints]="{ '960px': '90vw', '640px': '96vw' }"
+            [style]="{ width: 'min(760px, 95vw)', maxWidth: '95vw' }"
             [header]="(editingRecipient ? 'distribution-recipients.dialog.edit-title' : 'distribution-recipients.dialog.create-title') | translate">
     <form [formGroup]="recipientForm" (ngSubmit)="submitDialog()" class="recipient-form">
-      <div class="recipient-form__field">
-        <label for="recipientNameInput">{{ 'distribution-recipients.form.name-label' | translate }} *</label>
-        <input id="recipientNameInput"
-               pInputText
-               type="text"
-               data-testid="recipient-name-input"
-               formControlName="name"
-               [placeholder]="'distribution-recipients.form.name-placeholder' | translate" />
-        <small class="form-error"
-               *ngIf="recipientForm.get('name')?.touched && recipientForm.get('name')?.invalid">
-          {{ 'distribution-recipients.messages.name-required' | translate }}
-        </small>
-      </div>
+      <div class="recipient-form__row">
+        <div class="recipient-form__field">
+          <label for="recipientNameInput">{{ 'distribution-recipients.form.name-label' | translate }} *</label>
+          <input id="recipientNameInput"
+                 pInputText
+                 type="text"
+                 data-testid="recipient-name-input"
+                 formControlName="name"
+                 [placeholder]="'distribution-recipients.form.name-placeholder' | translate" />
+          <small class="form-error"
+                 *ngIf="recipientForm.get('name')?.touched && recipientForm.get('name')?.invalid">
+            {{ 'distribution-recipients.messages.name-required' | translate }}
+          </small>
+        </div>
 
-      <div class="recipient-form__field">
-        <label for="recipientEmailInput">{{ 'distribution-recipients.form.email-label' | translate }} *</label>
-        <input id="recipientEmailInput"
-               pInputText
-               type="email"
-               data-testid="recipient-email-input"
-               formControlName="email"
-               [placeholder]="'distribution-recipients.form.email-placeholder' | translate" />
-        <small class="form-error"
-               *ngIf="recipientForm.get('email')?.touched && recipientForm.get('email')?.invalid">
-          {{ 'distribution-recipients.messages.email-invalid' | translate }}
-        </small>
+        <div class="recipient-form__field">
+          <label for="recipientEmailInput">{{ 'distribution-recipients.form.email-label' | translate }} *</label>
+          <input id="recipientEmailInput"
+                 pInputText
+                 type="email"
+                 data-testid="recipient-email-input"
+                 formControlName="email"
+                 [placeholder]="'distribution-recipients.form.email-placeholder' | translate" />
+          <small class="form-error"
+                 *ngIf="recipientForm.get('email')?.touched && recipientForm.get('email')?.invalid">
+            {{ 'distribution-recipients.messages.email-invalid' | translate }}
+          </small>
+        </div>
       </div>
 
       <div class="recipient-form__field">

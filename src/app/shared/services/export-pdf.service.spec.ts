@@ -1,14 +1,11 @@
+import { SerieNamesService } from '@app/services/serie-names.service';
 import { TranslateService } from '@ngx-translate/core';
 import { ExportPdfService } from './export-pdf.service';
 
-/**
- * PISAC (spec-006 §6.2 / H-8): exportación PDF tabular con jsPDF + jspdf-autotable.
- * Verifica el Blob application/pdf y el pie de página "n/total" en cada hoja
- * (defecto previo: `data.pageCount` imprimía "2/2", "3/3"... en lugar de "2/7").
- */
-describe('ExportPdfService - exportWarningTableFromJsData (jsPDF + autotable)', () => {
+describe('ExportPdfService - Formato institucional unificado y nombres de descarga sanitizados', () => {
   let service: ExportPdfService;
   let capturedPdf: any;
+  let currentLang = 'es';
 
   const headers = [['N.º', 'Serie', 'Título', 'Vigencia']];
   const rows = (count: number): string[][] =>
@@ -26,11 +23,32 @@ describe('ExportPdfService - exportWarningTableFromJsData (jsPDF + autotable)', 
   };
 
   beforeEach(() => {
-    const translate = { instant: (key: string) => key } as unknown as TranslateService;
+    currentLang = 'es';
+    const translate = {
+      get currentLang() { return currentLang; },
+      instant: (key: string) => key
+    } as unknown as TranslateService;
+    const serieNames = {
+      getName: (name: string, lang: string) => {
+        if (lang === 'en' && name === 'ADVERTENCIA COSTERA VE') {
+          return 'COASTAL WARNING VE';
+        }
+        return name;
+      }
+    } as unknown as SerieNamesService;
+
     service = new ExportPdfService(
-      {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
+      { transform: (w: any) => `${w.nameOfSeries} ${w.warningNumber}/26` } as any,
+      { transform: () => 'Costa Central' } as any,
+      { transform: () => 'Luz apagada' } as any,
+      { transform: () => 'Luz principal apagada.' } as any,
+      { transform: () => '01/01/2026 - 15/01/2026' } as any,
+      { transform: () => '01/01/2026 12:00 UTC' } as any,
+      {} as any,
+      {} as any,
       translate,
-      {} as any
+      {} as any,
+      serieNames
     );
     spyOn(service as any, 'getLogoBase64').and.returnValue(Promise.resolve(''));
     capturedPdf = undefined;
@@ -60,35 +78,92 @@ describe('ExportPdfService - exportWarningTableFromJsData (jsPDF + autotable)', 
     expect(footerNumbersOf(capturedPdf, 1)).toEqual(['1/1']);
   });
 
-  it('abre un Blob application/pdf válido en una pestaña nueva', async () => {
-    let createdBlob: Blob;
-    spyOn(URL, 'createObjectURL').and.callFake((blob: Blob) => {
-      createdBlob = blob;
-      return 'blob:pisac-test';
+  it('descarga directamente el PDF tabular con nombre sanitizado (pdf.save) sin abrir URL blob aleatoria', async () => {
+    const openWindowSpy = spyOn(window, 'open');
+    let savedFilename = '';
+    const originalOpenJsPdf = (service as any).openJsPdf.bind(service);
+    spyOn(service as any, 'openJsPdf').and.callFake((pdf: any, rawName: string) => {
+      spyOn(pdf, 'save').and.callFake((filename: string) => {
+        savedFilename = filename;
+      });
+      originalOpenJsPdf(pdf, rawName);
     });
-    const openSpy = spyOn(window, 'open').and.returnValue({} as Window);
 
-    await service.exportWarningTableFromJsData(rows(5), headers, 'tabla.pdf', 'Advertencias', 'Filtros: ninguno');
+    await service.exportWarningTableFromJsData(rows(4), headers, 'Advertencia Local VE_20261225.pdf', 'Advertencias', 'Filtros: ninguno');
 
-    expect(openSpy).toHaveBeenCalledOnceWith('blob:pisac-test', '_blank');
-    expect(createdBlob instanceof Blob).toBeTrue();
-    expect(createdBlob.type).toBe('application/pdf');
-    const header = await createdBlob.slice(0, 5).text();
-    expect(header).toBe('%PDF-');
+    expect(openWindowSpy).not.toHaveBeenCalled();
+    expect(savedFilename).toBe('ADVERTENCIA_LOCAL_VE_20261225.pdf');
   });
 
-  it('descarga el PDF (save) si el navegador bloquea la ventana emergente', async () => {
-    spyOn(URL, 'createObjectURL').and.returnValue('blob:pisac-test');
-    spyOn(window, 'open').and.returnValue(null);
-    let savedName: string;
-    const originalOpen = (service as any).openJsPdf;
-    (service as any).openJsPdf = (pdf: any, name: string) => {
-      spyOn(pdf, 'save').and.callFake((n: string) => (savedName = n));
-      return originalOpen.call(service, pdf, name);
-    };
+  it('construye nombres de archivo sanitizados según el idioma activo y estado (ES/EN)', () => {
+    currentLang = 'es';
+    expect(service.buildSanitizedWarningPdfFilename({
+      nameOfSeries: 'ADVERTENCIA LOCAL VE',
+      warningNumber: 26,
+      year: 2026,
+      status: 'PUBLISHED'
+    })).toBe('ADVERTENCIA_LOCAL_VE_26_26.pdf');
 
-    await service.exportWarningTableFromJsData(rows(2), headers, 'tabla.pdf', 'Advertencias', 'Filtros: ninguno');
+    expect(service.buildSanitizedWarningPdfFilename({
+      nameOfSeries: 'AVISOS A LOS NAVEGANTES (VE)',
+      warningNumber: 8,
+      year: 2026,
+      status: 'CANCELLED'
+    })).toBe('AVISOS_A_LOS_NAVEGANTES_VE_8_26_CANCELADO.pdf');
 
-    expect(savedName).toBe('tabla.pdf');
+    currentLang = 'en';
+    expect(service.buildSanitizedWarningPdfFilename({
+      nameOfSeries: 'ADVERTENCIA COSTERA VE',
+      warningNumber: 14,
+      year: 2026,
+      status: 'PUBLISHED'
+    })).toBe('COASTAL_WARNING_VE_14_26.pdf');
+
+    expect(service.buildSanitizedWarningPdfFilename({
+      nameOfSeries: 'ADVERTENCIA COSTERA VE',
+      warningNumber: 14,
+      year: 2026,
+      status: 'CANCELLED'
+    })).toBe('COASTAL_WARNING_VE_14_26_CANCELLED.pdf');
+  });
+
+  it('invoca pdfMake.download(pdfName) con el diseño unificado al exportar un aviso individual', async () => {
+    let downloadedFilename = '';
+    let capturedDocDef: any = null;
+    let capturedLayouts: any = null;
+    spyOn(service, 'loadPdfMaker').and.callFake(async () => {
+      service.pdfMake = {
+        createPdf: (docDef: any, layouts: any) => {
+          capturedDocDef = docDef;
+          capturedLayouts = layouts;
+          return {
+            download: (name: string) => {
+              downloadedFilename = name;
+            }
+          };
+        }
+      };
+    });
+
+    currentLang = 'es';
+    await service.exportWarningModal({
+      id: 'warn-26',
+      nameOfSeries: 'ADVERTENCIA LOCAL VE',
+      warningNumber: 26,
+      year: 2026,
+      status: 'PUBLISHED',
+      globalWarningType: 'WARNING',
+      warningHazardTypeGeneral: 'AIDS_TO_NAVIGATION',
+      publicationTime: new Date('2026-12-25T15:00:00Z'),
+      serieType: 'LOCAL_NAVIGATIONAL_WARNING' as any,
+      serieId: 's-1',
+      featureParts: []
+    }, null as any);
+
+    expect(downloadedFilename).toBe('ADVERTENCIA_LOCAL_VE_26_26.pdf');
+    expect(capturedDocDef).toBeTruthy();
+    expect(capturedDocDef.pageSize).toBe('A4');
+    expect(capturedLayouts.pisacNavyDivider).toBeDefined();
+    expect(capturedLayouts.pisacPartCard).toBeDefined();
   });
 });

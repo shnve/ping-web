@@ -236,6 +236,8 @@ describe('DistributionRecipientManagementComponent & Automated Email Distributio
     fixture.detectChanges();
 
     component.openCreateDialog();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.recipient-form__row .recipient-form__field').length).toBe(2);
     component.recipientForm.patchValue({
       name: '  RCC Curacao  ',
       email: '  RCC@COASTGUARD.CW ',

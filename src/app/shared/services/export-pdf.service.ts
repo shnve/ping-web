@@ -12,6 +12,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Column } from '@shared/components/paginated-table/paginated-table.component';
 import { FormatWarningNumberPipe } from '@shared/pipes/format-warning-number.pipe';
 import { FormatWarningTitlePipe } from '@shared/pipes/format-warning-title.pipe';
+import { SerieNamesService } from '@app/services/serie-names.service';
 import { format, utcToZonedTime } from 'date-fns-tz';
 import htmlToPdfmake from 'html-to-pdfmake';
 import jsPDF from 'jspdf';
@@ -58,6 +59,18 @@ const ptToPx = (pt: number): number => Math.round(pt / PDF_PX_TO_PT);
  * y la columna central abarca justo el espacio entre ambos, así el texto queda centrado entre ellos.
  */
 const PDF_HEADER_TABLE_LAYOUT = 'pisacHeader';
+const PDF_NAVY_DIVIDER_LAYOUT = 'pisacNavyDivider';
+const PDF_PART_CARD_LAYOUT = 'pisacPartCard';
+const PDF_CANCELLED_BANNER_LAYOUT = 'pisacCancelledBanner';
+const PDF_NAVY_HEX = '#002B5C';
+const PDF_CANCELLED_HEX = '#B91C1C';
+const PDF_CANCELLED_BG_HEX = '#FEF2F2';
+const PDF_IN_FORCE_HEX = '#15803D';
+const PDF_PENDING_HEX = '#B45309';
+const PDF_CARD_BORDER_HEX = '#E2E8F0';
+const PDF_FOOTER_MUTED_HEX = '#475569';
+const PDF_FOOTER_LINE_HEX = '#CBD5E1';
+
 const PDF_TABLE_LAYOUTS = {
   [PDF_HEADER_TABLE_LAYOUT]: {
     hLineWidth: () => 0,
@@ -66,20 +79,49 @@ const PDF_TABLE_LAYOUTS = {
     paddingRight: () => 0,
     paddingTop: () => 0,
     paddingBottom: () => 0
+  },
+  [PDF_NAVY_DIVIDER_LAYOUT]: {
+    hLineWidth: (i: number) => (i === 1 ? 0.8 : 0),
+    vLineWidth: () => 0,
+    hLineColor: () => PDF_NAVY_HEX,
+    paddingLeft: () => 0,
+    paddingRight: () => 0,
+    paddingTop: () => 0,
+    paddingBottom: () => 0
+  },
+  [PDF_PART_CARD_LAYOUT]: {
+    hLineWidth: () => 0.75,
+    vLineWidth: () => 0.75,
+    hLineColor: () => PDF_CARD_BORDER_HEX,
+    vLineColor: () => PDF_CARD_BORDER_HEX,
+    paddingLeft: () => 7,
+    paddingRight: () => 7,
+    paddingTop: () => 7,
+    paddingBottom: () => 7
+  },
+  [PDF_CANCELLED_BANNER_LAYOUT]: {
+    hLineWidth: () => 1,
+    vLineWidth: () => 1,
+    hLineColor: () => PDF_CANCELLED_HEX,
+    vLineColor: () => PDF_CANCELLED_HEX,
+    paddingLeft: () => 6,
+    paddingRight: () => 6,
+    paddingTop: () => 6,
+    paddingBottom: () => 6
   }
 };
 /**
  * Tiempo máximo (ms) de espera a que el mapa termine de cargar teselas antes de capturarlo para el PDF.
- * Se mantiene corto: el navegador solo permite abrir la pestaña del PDF poco después del clic del usuario.
  */
 const PDF_MAP_RENDER_TIMEOUT = 2500;
 /** Zoom máximo de respaldo si GeoServer WMS no estuviera disponible */
 const PDF_MAP_MAX_ZOOM = 15;
 /** Factor de resolución de la imagen del mapa en el PDF (2 = doble de píxeles que en pantalla) */
 const PDF_MAP_IMAGE_SCALE = 2;
-/** Dimensiones lógicas (px CSS para html-to-pdfmake -> 345 x 225 pt) y físicas (2x = 920 x 600 px) del mapa PDF */
+/** Dimensiones lógicas del lienzo vectorial (460x300 a pixelRatio 2 = 920x600 px WMS) y ancho impreso aprobado (430 pt) */
 const PDF_MAP_LOGICAL_WIDTH = 460;
 const PDF_MAP_LOGICAL_HEIGHT = 300;
+const PDF_MAP_DISPLAY_WIDTH_PT = 430;
 const PDF_MAP_PIXEL_RATIO = 2;
 const PDF_MAP_WMS_WIDTH = PDF_MAP_LOGICAL_WIDTH * PDF_MAP_PIXEL_RATIO;
 const PDF_MAP_WMS_HEIGHT = PDF_MAP_LOGICAL_HEIGHT * PDF_MAP_PIXEL_RATIO;
@@ -134,7 +176,8 @@ export class ExportPdfService {
     private readonly warningTableFacade: WarningTableFacade,
     private readonly infosourcePartFormatDetailsModalObjectPipe: InfosourcePartFormatDetailsModalObjectPipe,
     private readonly translate: TranslateService,
-    @Optional() private readonly nauticalCartographyService?: NauticalCartographyService) {
+    @Optional() private readonly nauticalCartographyService?: NauticalCartographyService,
+    @Optional() private readonly serieNamesService?: SerieNamesService) {
     this.cartographyHelper = this.nauticalCartographyService ?? new NauticalCartographyService();
   }
 
@@ -183,44 +226,156 @@ export class ExportPdfService {
     return formatInTimeZone(new Date().toISOString(), 'dd/MM/yyyy HH:mm:ss \'UTC\'', 'UTC');
   }
 
-  private formatWarningNumberForPrinting(warning: Warning): string {
-    const nameOfSeries = warning.nameOfSeries ?? '';
-    if (!warning.warningNumber) {
-      return nameOfSeries;
+  private formatUtcDateTime(value: Date | string): string {
+    if (!value) {
+      return '';
     }
-    const year = (warning.year ?? '').toString();
-    return `${nameOfSeries} ${warning.warningNumber}_${year.substring(2)}`;
+    try {
+      const iso = value instanceof Date ? value.toISOString() : new Date(value).toISOString();
+      return format(utcToZonedTime(iso, 'UTC'), 'dd/MM/yyyy HH:mm \'UTC\'', { timeZone: 'UTC' });
+    } catch {
+      return this.localizedDatePipe?.transform?.(value) || String(value);
+    }
+  }
+
+  private escapeHtml(raw: string): string {
+    return String(raw ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  public sanitizePdfFilenameToken(raw: string, fallback = 'DOCUMENTO'): string {
+    if (!raw) {
+      return fallback;
+    }
+    const cleaned = String(raw)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    return cleaned || fallback;
+  }
+
+  private ensureSanitizedPdfFilename(rawName: string, fallback = 'DOCUMENTO'): string {
+    const withoutExt = String(rawName ?? '').replace(/\.pdf$/i, '');
+    return `${this.sanitizePdfFilenameToken(withoutExt, fallback)}.pdf`;
+  }
+
+  public buildSanitizedWarningPdfFilename(warning: Partial<Warning | TableWarning>): string {
+    const isEn = this.translate?.currentLang === 'en';
+    const lang = isEn ? 'en' : 'es';
+    let rawSerie = warning?.nameOfSeries ?? '';
+    if (isEn && rawSerie) {
+      if (this.serieNamesService?.getName) {
+        rawSerie = this.serieNamesService.getName(rawSerie, lang);
+      } else if (typeof this.formatWarningNumberPipe?.transform === 'function' && warning?.warningNumber != null) {
+        const formatted = this.formatWarningNumberPipe.transform(warning);
+        const suffixIdx = formatted ? formatted.lastIndexOf(` ${warning.warningNumber}/`) : -1;
+        if (suffixIdx > 0) {
+          rawSerie = formatted.substring(0, suffixIdx);
+        }
+      }
+    }
+    const cleanSerie = this.sanitizePdfFilenameToken(rawSerie, isEn ? 'WARNING' : 'ADVERTENCIA');
+    const isCancelled = (warning?.status ?? '').toUpperCase() === 'CANCELLED';
+    const cancelSuffix = isCancelled ? (isEn ? '_CANCELLED' : '_CANCELADO') : '';
+
+    if (warning?.warningNumber != null) {
+      const yearStr = String(warning?.year ?? '');
+      const shortYear = yearStr.length >= 2 ? yearStr.substring(yearStr.length - 2) : yearStr;
+      const numberBlock = shortYear ? `_${warning.warningNumber}_${shortYear}` : `_${warning.warningNumber}`;
+      return `${cleanSerie}${numberBlock}${cancelSuffix}.pdf`;
+    }
+    return `${cleanSerie}${isEn ? '_DRAFT' : '_BORRADOR'}${cancelSuffix}.pdf`;
+  }
+
+  private buildNavyDividerHtml(): string {
+    const props = JSON.stringify({ widths: ['*'], layout: PDF_NAVY_DIVIDER_LAYOUT, margin: [0, 0, 0, 8] });
+    return `<table data-pdfmake='${props}'><tr><td style="border: none;">&nbsp;</td></tr></table>`;
+  }
+
+  private buildHeadingHtml(prefix: string, value = '', prefixColor = PDF_NAVY_HEX): string {
+    const safePrefix = this.escapeHtml(prefix);
+    const safeValue = value ? this.escapeHtml(value) : '';
+    const prefixSpan = `<span data-pdfmake='{"bold": true, "color": "${prefixColor}"}'>${safePrefix}</span>`;
+    const valueSpan = safeValue ? `<span data-pdfmake='{"color": "#000000"}'> : ${safeValue}</span>` : '';
+    return `<p data-pdfmake='{"fontSize": 11, "margin": [0, 4, 0, 4]}'>${prefixSpan}${valueSpan}</p>`;
+  }
+
+  private buildLabeledParagraphHtml(label: string, valueHtml: string, boldValue = false): string {
+    const safeLabel = this.escapeHtml(label);
+    const valSpan = boldValue
+      ? `<span data-pdfmake='{"bold": true}'>${valueHtml}</span>`
+      : `<span>${valueHtml}</span>`;
+    return `<p data-pdfmake='{"fontSize": 9.5, "margin": [0, 1, 0, 2]}'><span data-pdfmake='{"bold": true}'>${safeLabel} : </span>${valSpan}</p>`;
+  }
+
+  private buildCancelledBannerHtml(warning: TableWarning): string {
+    if ((warning?.status ?? '').toUpperCase() !== 'CANCELLED') {
+      return '';
+    }
+    const isEn = this.translate?.currentLang === 'en';
+    const cancelledAt = warning.cancellationDate
+      ? ` — ${isEn ? 'Effective cancellation (UTC): ' : 'Cancelación efectiva (UTC): '}${this.escapeHtml(this.formatUtcDateTime(warning.cancellationDate))}`
+      : '';
+    const statusText = isEn ? 'STATUS: CANCELLED' : 'ESTADO: CANCELADO';
+    const tailText = isEn
+      ? '. This warning/notice is no longer in force.'
+      : '. Esta advertencia/aviso ya no se encuentra en vigencia.';
+    const props = JSON.stringify({ widths: ['*'], layout: PDF_CANCELLED_BANNER_LAYOUT, margin: [0, 0, 0, 8] });
+    return `<table data-pdfmake='${props}'><tr><td style="border: none;" data-pdfmake='{"fillColor": "${PDF_CANCELLED_BG_HEX}"}'><p data-pdfmake='{"fontSize": 9.5, "color": "${PDF_CANCELLED_HEX}", "margin": [0, 0, 0, 0]}'><span data-pdfmake='{"bold": true, "color": "${PDF_CANCELLED_HEX}"}'>${statusText}</span>${cancelledAt}${tailText}</p></td></tr></table>`;
   }
 
   async exportWarningModal(warning: Warning, olMap: Map): Promise<void> {
     const cartoMapCanvasCssSelectors = 'sig-warning-detail-map .map-container .ol-viewport .ol-layers .ol-layer canvas';
-    const pdfName = `${this.formatWarningNumberForPrinting(warning)}.pdf`;
-    const headerLabel = this.translate.currentLang === 'en' ? 'Warning - Notice Detail' : 'Detalle Advertencia - Aviso';
+    const pdfName = this.buildSanitizedWarningPdfFilename(warning);
+    const isEn = this.translate.currentLang === 'en';
+    const isCancelled = (warning?.status ?? '').toUpperCase() === 'CANCELLED';
+    const headerLabel = isCancelled
+      ? (isEn ? 'Warning - Notice Detail (CANCELLED)' : 'Detalle Advertencia - Aviso (CANCELADO)')
+      : (isEn ? 'Warning - Notice Detail' : 'Detalle Advertencia - Aviso');
     const warningNumberText = this.formatWarningNumberPipe.transform(warning);
-    const title = warningNumberText ? `<b>${headerLabel}</b> : ${warningNumberText}` : `<b>${headerLabel}</b>`;
+    const titleHtml = this.buildHeadingHtml(headerLabel, warningNumberText, isCancelled ? PDF_CANCELLED_HEX : PDF_NAVY_HEX);
+    const tableWarning = this.convertWarningToTableWarning(warning);
+    const cancelledBanner = this.buildCancelledBannerHtml(tableWarning);
     const sharedLinkUrl = getSharedLinkUrl(warning.id, window.location.href);
     const features = (warning?.featureParts ?? []).reduce<Feature[]>(
       (acc, part) => acc.concat(part?.geometries ?? [], part?.affectedAreas ?? []),
       []
     );
-    await this.exportModal(cartoMapCanvasCssSelectors, pdfName, title, olMap, this.buildWarningHtml(this.convertWarningToTableWarning(warning)), sharedLinkUrl, features);
+    await this.exportModal(
+      cartoMapCanvasCssSelectors,
+      pdfName,
+      titleHtml,
+      olMap,
+      this.buildWarningHtml(tableWarning),
+      sharedLinkUrl,
+      features,
+      cancelledBanner
+    );
   }
 
   exportSurveyModal(survey: SurveyDetails, olMap: Map): void {
     const cartoMapCanvasCssSelectors = 'sig-warning-detail-map .map-container .ol-viewport .ol-layers .ol-layer canvas';
-    const pdfName = `${survey.nameAndLocation ?? 'document'}.pdf`;
-    const title = `${survey.nameAndLocation ?? ''} ${this.translate.instant('detail.title')}`;
+    const pdfName = this.ensureSanitizedPdfFilename(survey?.nameAndLocation, 'LEVANTAMIENTO');
+    const titleHtml = this.buildHeadingHtml(this.translate.instant('detail.title'), survey?.nameAndLocation ?? '');
 
-    void this.exportModal(cartoMapCanvasCssSelectors, pdfName, [title], olMap, this.buildSurveyHtml(survey));
+    void this.exportModal(cartoMapCanvasCssSelectors, pdfName, titleHtml, olMap, this.buildSurveyHtml(survey));
   }
 
   exportInfosourceModal(infosource: InfosourceWithParts, olMap: Map): void {
     const cartoMapCanvasCssSelectors = 'infosource-details-map .map-container .ol-viewport .ol-layers .ol-layer canvas';
     const formattedNumber = this.formatInfosourceCorrelativeNumber(infosource.number);
-    const pdfName = `${formattedNumber || 'document'}.pdf`;
+    const pdfName = this.ensureSanitizedPdfFilename(formattedNumber, 'REPORTE');
     const headerLabel = this.translate.currentLang === 'en' ? 'Contribution Detail' : 'Detalle Contribución';
-    const title = formattedNumber ? `<b>${headerLabel}</b> : ${formattedNumber}` : `<b>${headerLabel}</b>`;
-    const Infosourcenumber = formattedNumber ? `<li style="font-weight: bold">${this.translate.instant('detail.number')} : ${formattedNumber}</li>` : ``;
+    const titleHtml = this.buildHeadingHtml(headerLabel, formattedNumber);
+    const infosourceNumberHtml = formattedNumber
+      ? this.buildLabeledParagraphHtml(this.translate.instant('detail.number'), this.escapeHtml(formattedNumber), true)
+      : '';
     const baseUrl = window.location.href.split('/infosource/tables')[0];
     const sharedLinkUrl = infosource.id ? `${baseUrl}/infosource/tables/${infosource.id}` : undefined;
     const features = (infosource?.featureParts ?? []).reduce<Feature[]>(
@@ -228,7 +383,7 @@ export class ExportPdfService {
       []
     );
 
-    void this.exportModal(cartoMapCanvasCssSelectors, pdfName, title, olMap, this.buildInfosourceHtml(infosource, Infosourcenumber), sharedLinkUrl, features);
+    void this.exportModal(cartoMapCanvasCssSelectors, pdfName, titleHtml, olMap, this.buildInfosourceHtml(infosource, infosourceNumberHtml), sharedLinkUrl, features);
   }
 
   async exportModal(
@@ -238,10 +393,12 @@ export class ExportPdfService {
     olMap: Map,
     builtHtmlItem: string,
     linkUrl?: string,
-    explicitFeatures?: Feature[]
+    explicitFeatures?: Feature[],
+    preMapBannerHtml = ''
   ): Promise<void> {
     await this.loadPdfMaker();
     const logoDataUrl = await this.getLogoBase64();
+    const safePdfName = this.ensureSanitizedPdfFilename(pdfName);
 
     let mapImage = '';
     const featuresToRender = explicitFeatures?.length
@@ -251,7 +408,7 @@ export class ExportPdfService {
     if (featuresToRender.length > 0) {
       const atomicDataUrl = await this.renderAtomicWmsPdfMap(featuresToRender);
       if (atomicDataUrl) {
-        mapImage = `<img src="${atomicDataUrl}" width="${PDF_MAP_LOGICAL_WIDTH}" style="text-align: center;">`;
+        mapImage = `<p style="text-align: center;" data-pdfmake='{"alignment": "center", "margin": [0, 0, 0, 10]}'><img src="${atomicDataUrl}" width="${ptToPx(PDF_MAP_DISPLAY_WIDTH_PT)}"></p>`;
       }
     }
 
@@ -270,48 +427,24 @@ export class ExportPdfService {
       }
       await this.waitForMapRender(olMap);
 
-      const size = olMap.getSize();
-      const mapWidthPx = size && size[0] > 0 ? size[0] : 600;
-      const width = Math.min(PDF_MAP_LOGICAL_WIDTH, Math.round(mapWidthPx * 0.65));
-
       let imageData = '';
       try {
         imageData = this.getMapAsImage(cartoMapCanvasCssSelectors, olMap, mime, imageOptions, PDF_MAP_IMAGE_SCALE);
       } catch (error) {
         console.warn('[PISAC] No se pudo capturar el mapa para el PDF', error);
       }
-      mapImage = imageData ? `<img src="${imageData}" width="${width}" style="text-align: center;">` : '';
+      mapImage = imageData
+        ? `<p style="text-align: center;" data-pdfmake='{"alignment": "center", "margin": [0, 0, 0, 10]}'><img src="${imageData}" width="${ptToPx(PDF_MAP_DISPLAY_WIDTH_PT)}"></p>`
+        : '';
     }
 
-    const logoHtml = this.buildPdfHeaderHtml(logoDataUrl);
     const titleContent = title instanceof Array
-      ? title.map(item => `<p>${item}</p>`).join('\n')
-      : `<p data-pdfmake='{"margin": [0, 6, 0, 0]}'>${title}</p>`;
+      ? title.map(item => this.buildHeadingHtml(String(item ?? ''))).join('\n')
+      : (String(title).trim().startsWith('<p') ? String(title) : this.buildHeadingHtml(String(title)));
 
-    let htmlTitle = '';
     const headerWithQrHtml = this.buildPdfHeaderHtml(logoDataUrl, linkUrl ? QrCodeService.getImageQrcode(linkUrl, 75) : '');
-    htmlTitle = `${headerWithQrHtml}${titleContent}`;
-    if (false) {
-      const imageQrcode = QrCodeService.getImageQrcode(linkUrl, 90);
-      htmlTitle = `<table data-pdfmake='{"widths": ["*", 65]}'>
-                  <tr>
-                    <td style="border: none;">
-                      ${logoHtml}
-                      ${titleContent}
-                    </td>
-                    <td style="border: none;" class="qrCode">
-                      ${imageQrcode}
-                    </td>
-                  </tr>
-                </table>`;
-    } else {
-      htmlTitle = `${headerWithQrHtml}${titleContent}`;
-    }
-
-    const htmlContent = `${htmlTitle}<hr data-pdfmake='{"margin": [0, 0, 0, 0]}'>
-                        <div class="map-carto">${mapImage}</div>
-                        <div>${builtHtmlItem}</div>`;
-    this.createPdf(htmlContent, pdfName, linkUrl, true);
+    const htmlContent = `${headerWithQrHtml}${titleContent}${this.buildNavyDividerHtml()}${preMapBannerHtml}${mapImage}<div>${builtHtmlItem}</div>`;
+    this.createPdf(htmlContent, safePdfName, linkUrl, true);
   }
 
   /**
@@ -568,6 +701,8 @@ export class ExportPdfService {
   }
 
   private createPdf(htmlContent: string, pdfName: string, linkUrl?: string, isSingleItemModal = false): void {
+    const safePdfName = this.ensureSanitizedPdfFilename(pdfName);
+    const isEn = this.translate?.currentLang === 'en';
     const defaultStyles = {
       h1: {
         fontSize: 12,
@@ -591,57 +726,73 @@ export class ExportPdfService {
     };
     const pdfMakeContent = htmlToPdfmake(htmlContent, pdfmakeOptions);
     const docDefinition = {
-      defaultFileName: pdfName,
+      pageSize: 'A4',
       pageOrientation: 'portrait',
       content: pdfMakeContent,
-      footer: (currentPage, pageCount): Object[] => {
-
-        const pingText = `${this.translate.instant('title.description')}`;
+      footer: (currentPage: number, pageCount: number): Object => {
+        const platformLine = isEn
+          ? 'PISAC - Aquatic Safety Information Platform (SHOMAR Venezuela)'
+          : 'PISAC - Plataforma de Información de Seguridad Acuática (SHOMAR Venezuela)';
         const generatedDateTime = this.buildGeneratedDateTime();
-        // pages number
-        const pagesNumbering = `${currentPage}/${pageCount}`;
-        const footerContent: Object[] = [];
-        if (linkUrl && currentPage === 1) {
-          footerContent.push({ text: `${linkUrl}`, style: 'footer', margin: [0, 0, 0, 2] },);
-        }
+        const genPrefix = isEn ? 'Generated on ' : 'Generado el ';
+        const pageSuffix = pageCount > 1 ? `  ·  ${currentPage}/${pageCount}` : '';
 
-        footerContent.push({
-          text: `${pingText}\n${generatedDateTime}`,
-          style: 'footer'
-        },);
-        if (pageCount > 1) {
-          footerContent.push({
-            text: `${pagesNumbering}`,
-            style: 'footer'
-          },);
+        const stackItems: Object[] = [
+          {
+            canvas: [
+              {
+                type: 'line',
+                x1: 0,
+                y1: 0,
+                x2: 519,
+                y2: 0,
+                lineWidth: 0.5,
+                lineColor: PDF_FOOTER_LINE_HEX
+              }
+            ],
+            margin: [0, 0, 0, 4]
+          }
+        ];
+
+        if (linkUrl && currentPage === 1) {
+          stackItems.push({ text: `${linkUrl}`, style: 'footer', margin: [0, 0, 0, 1] });
         }
-        return footerContent;
+        stackItems.push({
+          text: `${platformLine}\n${genPrefix}${generatedDateTime}${pageSuffix}`,
+          style: 'footer'
+        });
+
+        return {
+          margin: [38, 4, 38, 0],
+          stack: stackItems
+        };
       },
-      pageMargins: [40, 20, 40, 65],
+      pageMargins: [38, 24, 38, 58],
       styles: {
         footer: {
           alignment: 'center',
-          fontSize: 10
+          fontSize: 8.5,
+          color: PDF_FOOTER_MUTED_HEX,
+          lineHeight: 1.15
         },
         'map-carto': {
-          marginBottom: 10,
+          marginBottom: 10
         },
-        'qrCode': {
-          alignment: 'center'
+        qrCode: {
+          alignment: 'right'
         },
         'infosource-detail-label': {
           bold: true
         }
       },
-      pageBreakBefore: (currentNode, followingNodesOnPage) => {
+      pageBreakBefore: (currentNode) => {
         if (isSingleItemModal) {
           return false;
         }
-        // En listados detallados de múltiples avisos, pasar el aviso completo a la página siguiente si empieza abajo y se corta
         return currentNode.pageNumbers.length > 1 && currentNode.startPosition && currentNode.startPosition.verticalRatio > 0.4;
       }
     };
-    this.pdfMake.createPdf(docDefinition, PDF_TABLE_LAYOUTS).open();
+    this.pdfMake.createPdf(docDefinition, PDF_TABLE_LAYOUTS).download(safePdfName);
   }
 
   private convertWarningToTableWarning(warning: Warning): TableWarning {
@@ -662,117 +813,126 @@ export class ExportPdfService {
     };
   }
 
-  private buildWarningHtml(warning: TableWarning, isDetailsWarningTable = false): string {
-    const addPublished = publicationTime =>
-      publicationTime ? `${this.translate.instant('detail.published')} : ${this.localizedDatePipe.transform(publicationTime)}` : '';
-    const addCancelledWarnings = cancelledWarnings => {
-      if (cancelledWarnings.length) {
-        let text = `<li>${this.translate.instant('detail.warnings-to-cancel')} : ${this.formatWarningNumberPipe.transform(cancelledWarnings.shift())}`;
-        cancelledWarnings.forEach(cancelWarning => {
-          text += `, ${this.formatWarningNumberPipe.transform(cancelWarning)}`;
-        });
-        return `${text}</li>`;
-      }
-
-      return '';
+  private resolveWarningStatusDisplay(status?: string): { text: string; color: string } {
+    const isEn = this.translate?.currentLang === 'en';
+    const upper = (status ?? 'PUBLISHED').toUpperCase();
+    if (upper === 'CANCELLED') {
+      return { text: isEn ? 'Cancelled' : 'Cancelado', color: PDF_CANCELLED_HEX };
+    }
+    if (upper === 'PUBLISHED') {
+      return { text: isEn ? 'In force' : 'En vigencia', color: PDF_IN_FORCE_HEX };
+    }
+    return {
+      text: this.translate.instant('enum.warning-status.' + upper.toLowerCase()),
+      color: PDF_PENDING_HEX
     };
-    const addCancellationDate = cancellationDate =>
-      cancellationDate ? `<li>${this.translate.instant('detail.to-be-cancelled')} : ${this.localizedDatePipe.transform(cancellationDate)}</li>` : '';
-    const currentSharedLinkUrl = getSharedLinkUrl(warning.id, window.location.href);
-    const detailNumber = `${this.translate.instant('detail.number')} : ${this.formatWarningNumberPipe.transform(warning)}`;
-    const detailGeneralArea = `<span style="font-weight: bold;">${this.translate.instant('detail.general-area')} : </span>${this.formatWarningTitlePipe.transform(warning)}`;
-    const detailGeneralCategory = `<span style="font-weight: bold;">${this.translate.instant('detail.general-category')} : </span>${translatedTypeDetails(this.translate, warning.warningHazardTypeGeneral)}`;
-    const imageQrcode = QrCodeService.getImageQrcode(currentSharedLinkUrl, isDetailsWarningTable ? 90 : 120);
-    const cancelledWarnings = addCancelledWarnings(warning.cancelledWarnings);
-    const cancellationDate = addCancellationDate(warning.cancellationDate);
+  }
 
-    const tableWithoutTemplate = `<li style="font-weight: bold">${detailNumber}</li>
-                                  <li>${detailGeneralArea}</li>
-                                  <li>${detailGeneralCategory}</li>
-                                  ${cancelledWarnings}
-                                  ${cancellationDate}`;
+  private buildWarningHtml(warning: TableWarning, isDetailsWarningTable = false): string {
+    const isEn = this.translate?.currentLang === 'en';
+    const isCancelled = (warning?.status ?? '').toUpperCase() === 'CANCELLED';
+    const formattedNum = this.escapeHtml(this.formatWarningNumberPipe.transform(warning));
+    const formattedArea = this.escapeHtml(this.formatWarningTitlePipe.transform(warning));
+    const formattedCategory = this.escapeHtml(translatedTypeDetails(this.translate, warning.warningHazardTypeGeneral));
 
-    const tableWithTemplate = `<table data-pdfmake='{"widths": ["*", 60]}'>
-                                <tr>
-                                  <td style="border: none;">
-                                    <p style="font-weight: bold">${detailNumber}</p>
-                                    <p>${detailGeneralArea}</p>
-                                    <p>${detailGeneralCategory}</p>
-                                    ${cancelledWarnings}
-                                    ${cancellationDate}
-                                  </td>
-                                  <td style="border: none;" class="qrCode">
-                                    ${imageQrcode}
-                                  </td>
-                                </tr>
-                              </table>`;
+    const metadataLines: string[] = [
+      this.buildLabeledParagraphHtml(this.translate.instant('detail.number'), formattedNum, true)
+    ];
+    if (formattedArea) {
+      metadataLines.push(this.buildLabeledParagraphHtml(this.translate.instant('detail.general-area'), formattedArea));
+    }
+    if (formattedCategory) {
+      metadataLines.push(this.buildLabeledParagraphHtml(this.translate.instant('detail.general-category'), formattedCategory));
+    }
+    if (warning.cancelledWarnings?.length) {
+      const refs = warning.cancelledWarnings
+        .map(w => this.formatWarningNumberPipe.transform(w))
+        .filter(Boolean)
+        .join(', ');
+      if (refs) {
+        const cancelRefLabel = isEn ? 'Cancels warnings' : 'Cancela advertencias';
+        metadataLines.push(this.buildLabeledParagraphHtml(cancelRefLabel, this.escapeHtml(refs)));
+      }
+    }
+    if (warning.cancellationDate) {
+      const cancelDateLabel = isCancelled
+        ? (isEn ? 'Cancelled on' : 'Cancelado el')
+        : (isEn ? 'Scheduled cancellation' : 'Cancelación programada');
+      metadataLines.push(this.buildLabeledParagraphHtml(cancelDateLabel, this.escapeHtml(this.formatUtcDateTime(warning.cancellationDate))));
+    }
+
+    let metadataBlockHtml = metadataLines.join('');
+    if (isDetailsWarningTable) {
+      const currentSharedLinkUrl = getSharedLinkUrl(warning.id, window.location.href);
+      const imageQrcode = QrCodeService.getImageQrcode(currentSharedLinkUrl, 75);
+      const tableProps = JSON.stringify({ widths: ['*', 60], layout: PDF_HEADER_TABLE_LAYOUT, margin: [0, 0, 0, 2] });
+      metadataBlockHtml = `<table data-pdfmake='${tableProps}'>
+                            <tr>
+                              <td style="border: none;">${metadataBlockHtml}</td>
+                              <td style="border: none;" class="qrCode"><p data-pdfmake='{"alignment": "right", "margin": [0, 0, 0, 0]}'>${imageQrcode}</p></td>
+                            </tr>
+                          </table>`;
+    }
+
+    const detailsHeadingLabel = isEn ? 'Details' : 'Detalles';
+    const statusDisplay = this.resolveWarningStatusDisplay(warning.status);
+    const stateLabel = this.escapeHtml(this.translate.instant('detail.state'));
+    const stateParagraph = `<p data-pdfmake='{"fontSize": 9.5, "margin": [0, 6, 0, 2]}'><span data-pdfmake='{"bold": true}'>${stateLabel} : </span><span data-pdfmake='{"bold": true, "color": "${statusDisplay.color}"}'>${this.escapeHtml(statusDisplay.text)}</span></p>`;
+    const publishedParagraph = warning.publicationTime
+      ? this.buildLabeledParagraphHtml(isEn ? 'Published' : 'Publicado', this.escapeHtml(this.formatUtcDateTime(warning.publicationTime)))
+      : '';
 
     return `<div>
-              <ul style="list-style-type: none;">
-                ${isDetailsWarningTable ? tableWithTemplate : tableWithoutTemplate}
-                <li><span style="font-weight: bold;">${this.translate.instant('detail.title')} :</span></li>
-                <br/>
-                <li>${this.buildWarningDetailsFeaturePartHtml(warning.featureParts)}</li>
-                <li><span style="font-weight: bold;">${this.translate.instant('detail.state')} : </span>${this.translate.instant('enum.warning-status.' + warning.status.toLowerCase())}</li>
-                ${warning.publicationTime ? `<li><span style="font-weight: bold;">${this.translate.instant('detail.published')} : </span>${this.localizedDatePipe.transform(warning.publicationTime)}</li>` : ''}
-              </ul>
-            </div>`;
-    const _unused = `
-                  <ul>
-                    <li>${this.translate.instant('detail.status')} : ${this.translate.instant('enum.warning-status.' + warning.status.toLowerCase())}</li>
-                    <li>${addPublished(warning.publicationTime)}</li>
-                  </ul>
-                </li>`;
-    const _unused2 = `
-                </li>
-              </ul>
+              ${metadataBlockHtml}
+              <p data-pdfmake='{"fontSize": 10, "bold": true, "margin": [0, 6, 0, 4]}'>${detailsHeadingLabel} :</p>
+              ${this.buildWarningDetailsFeaturePartHtml(warning.featureParts)}
+              ${stateParagraph}
+              ${publishedParagraph}
             </div>`;
   }
 
   private buildSurveyHtml(survey: SurveyDetails): string {
     return `<div>
-              <ul style="list-style-type: none;">
-                <li>${this.translate.instant('detail.number')} : ${survey}</li>
-                </li>
-                <br/>
-                <li>${this.translate.instant('detail.status')} :
-                </li>
-              </ul>
+              ${this.buildLabeledParagraphHtml(this.translate.instant('detail.number'), this.escapeHtml(survey?.nameAndLocation ?? ''), true)}
             </div>`;
   }
 
-  private buildInfosourceHtml(infosource: InfosourceWithParts, infosourceNumber: string): string {
+  private buildInfosourceHtml(infosource: InfosourceWithParts, infosourceNumberHtml: string): string {
     const infosourceObjectHtml = !infosource.object || isEmpty(infosource.object)
       ? ''
       : this.buildInfosourceObjectHtml(infosource, infosource.timezone);
-    const infosourceObject = !infosourceObjectHtml ? '' : `<li><span style="font-weight: bold;">${this.translate.instant('object.title')} :</span></li>
-                <br/>
-                <li>${infosourceObjectHtml}<br/></li>`;
+    const infosourceObject = !infosourceObjectHtml
+      ? ''
+      : `<p data-pdfmake='{"fontSize": 10, "bold": true, "margin": [0, 6, 0, 4]}'>${this.escapeHtml(this.translate.instant('object.title'))} :</p>${infosourceObjectHtml}`;
 
     const featureDetailsHtml = !infosource.featureParts?.length
       ? ''
       : this.buildInfosourceDetailsFeaturePartHtml(infosource.featureParts, infosource.timezone, infosource.nature === InfosourceNature.GEOREGULATION);
-    const featureDetails = !featureDetailsHtml ? '' : `<li><span style="font-weight: bold;">${this.translate.instant('detail.title')} :</span></li>
-                <br/>
-                <li>${featureDetailsHtml}</li>`;
+    const featureDetails = !featureDetailsHtml
+      ? ''
+      : `<p data-pdfmake='{"fontSize": 10, "bold": true, "margin": [0, 6, 0, 4]}'>${this.escapeHtml(this.translate.instant('detail.title'))} :</p>${featureDetailsHtml}`;
 
     const reportedBy = this.buildInfosourceReporterHtml(infosource);
-    const creationDate = !infosource.creationDate ? '' : `<li><span style="font-weight: bold;">${this.translate.instant('infosource.details.creationDate')} : </span>${this.localizedDatePipe.transform(infosource?.creationDate)}</li>`;
-    const lastUpdate = !infosource.lastUpdate ? '' : `<li><span style="font-weight: bold;">${this.translate.instant('infosource.details.lastUpdate')} : </span>${this.localizedDatePipe.transform(infosource?.lastUpdate)}</li>`;
-    const validationTime = !infosource.validationTime ? '' : `<li><span style="font-weight: bold;">${this.translate.instant('infosource.details.status-sent')} : </span>${this.localizedDatePipe.transform(infosource?.validationTime)}</li>`;
+    const creationDate = !infosource.creationDate
+      ? ''
+      : this.buildLabeledParagraphHtml(this.translate.instant('infosource.details.creationDate'), this.escapeHtml(this.formatUtcDateTime(infosource.creationDate)));
+    const lastUpdate = !infosource.lastUpdate
+      ? ''
+      : this.buildLabeledParagraphHtml(this.translate.instant('infosource.details.lastUpdate'), this.escapeHtml(this.formatUtcDateTime(infosource.lastUpdate)));
+    const validationTime = !infosource.validationTime
+      ? ''
+      : this.buildLabeledParagraphHtml(this.translate.instant('infosource.details.status-sent'), this.escapeHtml(this.formatUtcDateTime(infosource.validationTime)));
 
     return `<div>
-              <ul style="list-style-type: none;">
-                ${infosourceNumber}
-                ${reportedBy}
-                <li><span style="font-weight: bold;">${this.translate.instant('infosource.details.nature')} : </span>${this.translate.instant(this.getInfosourceNature(infosource))}</li>
-                ${infosourceObject}
-                ${featureDetails}
-                <li><span style="font-weight: bold;">${this.translate.instant('detail.state')} : </span>${this.translate.instant(this.getStatus(infosource.status))}</li>
-                ${creationDate}
-                ${lastUpdate}
-                ${validationTime}
-              </ul>
+              ${infosourceNumberHtml}
+              ${reportedBy}
+              ${this.buildLabeledParagraphHtml(this.translate.instant('infosource.details.nature'), this.escapeHtml(this.translate.instant(this.getInfosourceNature(infosource))))}
+              ${infosourceObject}
+              ${featureDetails}
+              ${this.buildLabeledParagraphHtml(this.translate.instant('detail.state'), this.escapeHtml(this.translate.instant(this.getStatus(infosource.status))))}
+              ${creationDate}
+              ${lastUpdate}
+              ${validationTime}
             </div>`;
   }
 
@@ -805,7 +965,7 @@ export class ExportPdfService {
       return '';
     }
     const reportedByLabel = this.translate.currentLang === 'en' ? 'Reported by' : 'Reportado por';
-    return `<li><span style="font-weight: bold;">${reportedByLabel} : </span>${reporterText}</li>`;
+    return this.buildLabeledParagraphHtml(reportedByLabel, this.escapeHtml(reporterText));
   }
 
   private formatMercatorCoordToDms(coord: number[]): string {
@@ -902,25 +1062,31 @@ export class ExportPdfService {
   }
 
   private getWarningListPdfHeader(title: string[] | Object[]): string {
-    let header = '';
-    title.forEach((item: string, index: number) => {
-      header += `<p>${item}</p>`;
+    if (!Array.isArray(title) || !title.length) {
+      return '';
+    }
+    const [mainTitle, ...subtitles] = title;
+    let header = this.buildHeadingHtml(String(mainTitle ?? ''));
+    subtitles.forEach(item => {
+      header += `<p data-pdfmake='{"fontSize": 9.5, "color": "${PDF_FOOTER_MUTED_HEX}", "margin": [0, 0, 0, 4]}'>${this.escapeHtml(String(item ?? ''))}</p>`;
     });
     return header;
   }
 
   private buildWarningDetailsFeaturePartHtml(featureParts: WarningFeaturePart[]): string {
-    return featureParts.reduce((acc, featurePart) => {
-      acc += `${this.buildFeaturePartHtml(featurePart)}</br>`;
+    const parts = featureParts ?? [];
+    const total = parts.length;
+    return parts.reduce((acc, featurePart, idx) => {
+      acc += this.buildFeaturePartHtml(featurePart, total > 1 ? idx + 1 : 0);
       return acc;
     }, '');
   }
 
   private buildInfosourceDetailsFeaturePartHtml(featureParts: InfosourcePart[], timezone: string, isNatureGeoregulation: boolean): string {
-    return featureParts.reduce((acc, featurePart) => {
+    return (featureParts ?? []).reduce((acc, featurePart) => {
       const partHtml = this.buildInfosourceFeaturePartHtml(featurePart, timezone, isNatureGeoregulation);
       if (partHtml) {
-        acc += `${partHtml}<br/>`;
+        acc += partHtml;
       }
       return acc;
     }, '');
@@ -928,14 +1094,11 @@ export class ExportPdfService {
 
   private addDateRanges(dateRanges: Array<DateRange>): string {
     if (!dateRanges?.length) { return ''; }
-    if (dateRanges.length === 1) {
-      return `<div><span style="font-weight: bold;">${this.translate.instant('detail.range')} : </span>${this.formatDateRangePipe.transform(dateRanges[0])}</div>`;
-    }
-    const dateRangesHtml = dateRanges.reduce((acc, dateRange) => {
-      acc += `<li>${this.formatDateRangePipe.transform(dateRange)}</li>`;
-      return acc;
-    }, '<ul style="list-style-type: none;">') + '</ul>';
-    return `<div><span style="font-weight: bold;">${this.translate.instant('detail.ranges')} : </span>${dateRangesHtml}</div>`;
+    const isEn = this.translate?.currentLang === 'en';
+    const label = isEn ? 'Validity period' : 'Período de validez';
+    const formatted = dateRanges.map(dr => this.formatDateRangePipe.transform(dr)).filter(Boolean).join(' ; ');
+    if (!formatted) { return ''; }
+    return `<p data-pdfmake='{"fontSize": 9, "margin": [0, 2, 0, 0]}'><span data-pdfmake='{"bold": true}'>${label} : </span>${this.escapeHtml(formatted)}</p>`;
   }
 
   private hasCoordinatesInText(text: string): boolean {
@@ -1109,30 +1272,41 @@ export class ExportPdfService {
     if (!blocks.length) {
       return '';
     }
-    return `<div style="white-space: pre-line;" data-pdfmake='{"margin": [0, 4, 0, 0]}'>${blocks.join('\n')}</div>`;
+    const coordLabel = isEn ? 'Coordinates (WGS-84)' : 'Coordenadas (WGS-84)';
+    return `<p style="white-space: pre-line;" data-pdfmake='{"fontSize": 9, "margin": [0, 2, 0, 2]}'><span data-pdfmake='{"bold": true}'>${coordLabel} : </span>${this.escapeHtml(blocks.join(' ; '))}</p>`;
   }
 
-  private buildFeaturePartHtml(featurePart: WarningFeaturePart): string {
-    const addFeatureTypeDetails = typeDetails =>
-      typeDetails ? `<div><span style="font-weight: bold;">${this.translate.instant('detail.category')} : </span>${this.formatFeaturePartDetailsPipe.transform(typeDetails)}</div>` : '';
+  private wrapInPartCardHtml(innerHtml: string): string {
+    const props = JSON.stringify({ widths: ['*'], layout: PDF_PART_CARD_LAYOUT, margin: [0, 0, 0, 6] });
+    return `<table class="html-feature" data-pdfmake='${props}'><tr><td style="border: none;">${innerHtml}</td></tr></table>`;
+  }
+
+  private buildFeaturePartHtml(featurePart: WarningFeaturePart, partIndex = 0): string {
+    const isEn = this.translate?.currentLang === 'en';
+    const partHeaderHtml = partIndex > 0
+      ? `<p data-pdfmake='{"fontSize": 9, "bold": true, "color": "${PDF_NAVY_HEX}", "margin": [0, 0, 0, 3]}'>${isEn ? 'Part' : 'Parte'} ${partIndex}</p>`
+      : '';
+    const hazardText = featurePart.typeDetails?.length
+      ? this.formatFeaturePartDetailsPipe.transform(featurePart.typeDetails)
+      : '';
+    const hazardLabel = isEn ? 'Hazard details' : 'Detalles del peligro';
+    const hazardHtml = hazardText
+      ? `<p data-pdfmake='{"fontSize": 9.5, "margin": [0, 0, 0, 3]}'><span data-pdfmake='{"bold": true}'>${hazardLabel} : </span>${this.escapeHtml(hazardText)}</p>`
+      : '';
+
     const rawInformation = !isEmpty(featurePart.information)
       ? this.formatLocalizedTextPipe.transform(featurePart.information)
       : '';
     const formattedInformation = this.compactCoordinateLinesForPdf(rawInformation);
-    const addFeatureInformation = formattedInformation
-      ? `<div style="white-space: pre-line;" data-pdfmake='{"margin": [0, 4, 0, 0]}'>${formattedInformation}</div>`
+    const infoHtml = formattedInformation
+      ? `<div style="white-space: pre-line;" data-pdfmake='{"fontSize": 9.5, "lineHeight": 1.2, "margin": [0, 0, 0, 4]}'>${formattedInformation}</div>`
       : '';
-    // PISAC: en el PDF las coordenadas deben acompañar al mensaje. Si el mensaje no las trae,
-    // se agregan a partir de las geometrías de la parte (sin duplicarlas si ya están en el texto).
     const coordinatesHtml = !this.hasCoordinatesInText(rawInformation)
       ? this.buildWarningCoordinatesHtml(featurePart)
       : '';
-    return `<table class="html-feature" data-pdfmake='{"widths": [2, "*"]}'><tr><td style="border: none;" data-pdfmake='{"fillColor": "#003366"}'></td><td style="border: none;" data-pdfmake='{"fillColor": "#F8F9FA", "margin": [8, 6, 8, 6]}'>
-              ${addFeatureTypeDetails(featurePart.typeDetails)}
-              ${this.addDateRanges(featurePart.dateRanges)}
-              ${addFeatureInformation}
-              ${coordinatesHtml}
-              </td></tr></table>`;
+    const validityHtml = this.addDateRanges(featurePart.dateRanges);
+
+    return this.wrapInPartCardHtml(`${partHeaderHtml}${hazardHtml}${infoHtml}${coordinatesHtml}${validityHtml}`);
   }
 
   private buildInfosourceFeaturePartHtml(featurePart: InfosourcePart, timezone: string, isNatureGeoregulation: boolean): string {
@@ -1146,20 +1320,18 @@ export class ExportPdfService {
         const details = this.infosourcePartFormatDetailsModalObjectPipe
           .transform({ key, value }, featurePart.object, isNatureGeoregulation, timezone, true)
           ?.replaceAll('class="infosource-detail-label"', 'class="infosource-detail-label" style="font-weight: bold;"');
-        features += details ? `<div>${details}</div>` : '';
+        features += details ? `<div data-pdfmake='{"fontSize": 9.5, "margin": [0, 0, 0, 2]}'>${details}</div>` : '';
       }
     }
     features += this.buildInfosourceCoordinatesHtml(featurePart);
     if (!isNatureGeoregulation && featurePart?.description) {
-      features += `<div style="white-space: pre-line;" data-pdfmake='{"margin": [0, 4, 0, 0]}'>${featurePart.description}</div>`;
+      features += `<div style="white-space: pre-line;" data-pdfmake='{"fontSize": 9.5, "lineHeight": 1.2, "margin": [0, 4, 0, 0]}'>${featurePart.description}</div>`;
     }
     if (featurePart?.internationalDescription) {
-      features += `<div style="white-space: pre-line;" data-pdfmake='{"margin": [0, 4, 0, 0]}'>${featurePart.internationalDescription}</div>`;
+      features += `<div style="white-space: pre-line;" data-pdfmake='{"fontSize": 9.5, "lineHeight": 1.2, "margin": [0, 4, 0, 0]}'>${featurePart.internationalDescription}</div>`;
     }
     if (!features) { return ''; }
-    return `<table class="html-feature" data-pdfmake='{"widths": [2, "*"]}'><tr><td style="border: none;" data-pdfmake='{"fillColor": "#003366"}'></td><td style="border: none;" data-pdfmake='{"fillColor": "#F8F9FA", "margin": [8, 6, 8, 6]}'>
-              ${features}
-              </td></tr></table>`;
+    return this.wrapInPartCardHtml(features);
   }
 
   private buildInfosourceObjectHtml(infosource: InfosourceWithParts, timezone: string): string {
@@ -1172,12 +1344,10 @@ export class ExportPdfService {
       const details = this.infosourcePartFormatDetailsModalObjectPipe
         .transform({ key, value }, infosource.object, true, timezone, true)
         ?.replaceAll('class="infosource-detail-label"', 'class="infosource-detail-label" style="font-weight: bold;"');
-      features += details ? `<div>${details}</div>` : '';
+      features += details ? `<div data-pdfmake='{"fontSize": 9.5, "margin": [0, 0, 0, 2]}'>${details}</div>` : '';
     }
     if (!features) { return ''; }
-    return `<table class="html-feature" data-pdfmake='{"widths": [2, "*"]}'><tr><td style="border: none;" data-pdfmake='{"fillColor": "#003366"}'></td><td style="border: none;" data-pdfmake='{"fillColor": "#F8F9FA", "margin": [8, 6, 8, 6]}'>
-              ${features}
-              </td></tr></table>`;
+    return this.wrapInPartCardHtml(features);
   }
 
   async exportWarningTableDetailsFromWarningList(warnings: TableWarning[], pdfName: string, headerTitle: string[]): Promise<void> {
@@ -1185,17 +1355,15 @@ export class ExportPdfService {
     const logoDataUrl = await this.getLogoBase64();
     const logoHtml = this.buildPdfHeaderHtml(logoDataUrl);
 
-    // warnings content
     const warningsHtml = warnings.reduce((acc, warning, index) => {
       acc += `${this.buildWarningHtml(warning, true)}`;
       if (index < warnings.length - 1) {
-        acc += HR_HTML;
+        acc += this.buildNavyDividerHtml();
       }
       return acc;
     }, '');
 
-    const htmlContent = `${logoHtml}${this.getWarningListPdfHeader(headerTitle)}<hr/>
-                      <div>${warningsHtml}</div>`;
+    const htmlContent = `${logoHtml}${this.getWarningListPdfHeader(headerTitle)}${this.buildNavyDividerHtml()}<div>${warningsHtml}</div>`;
     this.createPdf(htmlContent, pdfName);
   }
 
@@ -1249,16 +1417,24 @@ export class ExportPdfService {
     pdf.setFont('helvetica', 'normal');
     let yPos = Math.max(headerBottom, textY) + 12;
 
-    // title
-    pdf.setFontSize(12);
+    // title + navy divider
+    pdf.setFont('helvetica', 'bold');
+    pdf.setTextColor(0, 43, 92);
+    pdf.setFontSize(11);
     pdf.text(title, marginHorizontal, yPos);
+    pdf.setDrawColor(0, 43, 92);
+    pdf.setLineWidth(0.6);
+    pdf.line(marginHorizontal, yPos + 3, pageWidth - marginHorizontal, yPos + 3);
 
     // applied filters
-    pdf.setFontSize(11);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(71, 85, 105);
+    pdf.setFontSize(9.5);
     const lineHeight = pdf.getLineHeight() / pdf.internal.scaleFactor;
     const appliedFiltersSplittedText = pdf.splitTextToSize(appliedFilters, pageWidth - 35, {});
-    yPos += 12;
+    yPos += 13;
     pdf.text(appliedFiltersSplittedText, marginHorizontal, yPos);
+    pdf.setTextColor('#000000');
 
     const blockHeight = appliedFiltersSplittedText.length * lineHeight;
     yPos += blockHeight;
@@ -1267,19 +1443,25 @@ export class ExportPdfService {
       startY: yPos,
       head: headers,
       body: jsData,
+      headStyles: { fillColor: [0, 43, 92], textColor: 255 },
       useCss: false,
       pageBreak: 'auto',
       showHead: 'everyPage',
       didDrawPage: () => {
+        const isEn = this.translate?.currentLang === 'en';
+        const pingText = isEn
+          ? 'PISAC - Aquatic Safety Information Platform (SHOMAR Venezuela)'
+          : 'PISAC - Plataforma de Información de Seguridad Acuática (SHOMAR Venezuela)';
+        pdf.setDrawColor(203, 213, 225);
+        pdf.setLineWidth(0.4);
+        pdf.line(marginHorizontal, pageHeight - 36, pageWidth - marginHorizontal, pageHeight - 36);
+        pdf.setTextColor(71, 85, 105);
+        pdf.setFontSize(8.5);
+        pdf.text(pingText, middleWidth, pageHeight - 28, { align: 'center' });
 
-        // footer
-        // PING
-        const pingText = `${this.translate.instant('title.description')}`;
-        pdf.setFontSize(10);
-        pdf.text(pingText, middleWidth, pageHeight - 30, { align: 'center' });
-
-        const generatedDateTime = this.buildGeneratedDateTime();
-        pdf.text(generatedDateTime, middleWidth, pageHeight - 20, { align: 'center' });
+        const generatedDateTime = `${isEn ? 'Generated on ' : 'Generado el '}${this.buildGeneratedDateTime()}`;
+        pdf.text(generatedDateTime, middleWidth, pageHeight - 19, { align: 'center' });
+        pdf.setTextColor('#000000');
       },
       margin: {
         top: 25,
@@ -1288,29 +1470,19 @@ export class ExportPdfService {
       }
     });
 
-    // PISAC (spec-006 H-8): `data.pageCount` (obsoleto en jspdf-autotable 3.x y retirado en 5.x) imprimía "2/2" en lugar de "2/7".
-    // Se numera al final, cuando ya se conoce el total, para que "n/total" quede centrado exactamente
-    // (con el marcador de putTotalPages el centrado se calcula sobre el ancho del marcador, no del número).
     const totalPages = pdf.getNumberOfPages();
     for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
       pdf.setPage(pageNumber);
-      pdf.setFontSize(10);
+      pdf.setTextColor(71, 85, 105);
+      pdf.setFontSize(8.5);
       pdf.text(`${pageNumber}/${totalPages}`, middleWidth, pageHeight - 10, { align: 'center' });
     }
 
-    // PISAC: 'dataurlnewwindow' deja una pestaña en blanco (Chrome/Edge bloquean abrir URLs data: en
-    // una ventana nueva). Se abre el PDF como blob y, si el navegador bloquea la ventana, se descarga.
     this.openJsPdf(pdf, pdfName);
   }
 
   private openJsPdf(pdf: jsPDF, pdfName: string): void {
-    const blobUrl = URL.createObjectURL(pdf.output('blob'));
-    const pdfWindow = window.open(blobUrl, '_blank');
-    if (!pdfWindow) {
-      pdf.save(pdfName);
-    }
-    // Liberar la URL cuando el visor ya haya cargado el documento
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    pdf.save(this.ensureSanitizedPdfFilename(pdfName));
   }
 
   private buildWarningTablePdfTitle(serie: Serie, isDetails = false): string {
@@ -1324,7 +1496,8 @@ export class ExportPdfService {
   }
 
   private buildWarningTablePdfNameFromSerie(serie: Serie): string {
-    return `${this.getSerieNameForCurrentLang(serie)}_${format(new Date(), 'yyyyMMdd')}.pdf`;
+    const cleanSerie = this.sanitizePdfFilenameToken(this.getSerieNameForCurrentLang(serie), 'SERIE');
+    return `${cleanSerie}_${format(new Date(), 'yyyyMMdd')}.pdf`;
   }
 
   private getSerieNameForCurrentLang(serie: Serie): string {
