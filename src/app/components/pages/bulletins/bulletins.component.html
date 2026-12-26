@@ -1,0 +1,247 @@
+<!-- PISAC: módulo público de Boletines Mensuales y Anuales (en vigencia + canceladas) -->
+<section class="bl-head">
+  <svg class="bl-head__contours" viewBox="0 0 1600 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="currentColor" stroke-width="1.4">
+      <path d="M900 220 C 1000 160, 1100 170, 1180 120 S 1350 60, 1600 25"/>
+      <path d="M960 220 C 1060 170, 1160 185, 1240 138 S 1400 85, 1600 62"/>
+      <path d="M1030 220 C 1120 185, 1210 195, 1300 155 S 1450 110, 1600 98"/>
+      <path d="M1100 220 C 1190 200, 1280 205, 1370 175 S 1510 140, 1600 134"/>
+    </g>
+  </svg>
+  <div class="bl-head__inner">
+    <div>
+      <span class="bl-eyebrow" translate>bulletins-page.eyebrow</span>
+      <h1 class="bl-head__title" translate>bulletins-page.title</h1>
+      <p class="bl-head__lead" [innerHTML]="'bulletins-page.lead' | translate"></p>
+    </div>
+    <ul class="bl-badges">
+      <li class="bl-badge"><span class="bl-badge__dot" aria-hidden="true"></span>{{ 'bulletins-page.badges.historical' | translate }}</li>
+      <li class="bl-badge"><span class="bl-badge__dot" aria-hidden="true"></span>{{ 'bulletins-page.badges.utc' | translate }}</li>
+      <li class="bl-badge"><span class="bl-badge__dot" aria-hidden="true"></span>{{ 'bulletins-page.badges.pdf' | translate }}</li>
+    </ul>
+  </div>
+</section>
+
+<div class="bl-body">
+  <div class="bl-toolbar">
+    <div class="bl-tabs" role="tablist" [attr.aria-label]="'bulletins-page.title' | translate">
+      <button type="button"
+              role="tab"
+              class="bl-tab"
+              data-testid="bulletins-tab-monthly"
+              [class.bl-tab--active]="periodicity === 'MONTHLY'"
+              [attr.aria-selected]="periodicity === 'MONTHLY'"
+              (click)="setPeriodicity('MONTHLY')">
+        <i class="pi pi-calendar" aria-hidden="true"></i>
+        <span>{{ 'bulletins-page.periodicity.monthly' | translate }}</span>
+      </button>
+      <button type="button"
+              role="tab"
+              class="bl-tab"
+              data-testid="bulletins-tab-annual"
+              [class.bl-tab--active]="periodicity === 'ANNUAL'"
+              [attr.aria-selected]="periodicity === 'ANNUAL'"
+              (click)="setPeriodicity('ANNUAL')">
+        <i class="pi pi-book" aria-hidden="true"></i>
+        <span>{{ 'bulletins-page.periodicity.annual' | translate }}</span>
+      </button>
+    </div>
+
+    <div class="bl-filters">
+      <div class="bl-filter" *ngIf="periodicity === 'MONTHLY' && availableYears.length > 0">
+        <label for="bulletinYearSelect" class="bl-filter__label">{{ 'bulletins-page.filters.year-label' | translate }}</label>
+        <select id="bulletinYearSelect"
+                class="bl-select"
+                [(ngModel)]="selectedYearFilter"
+                (ngModelChange)="onYearFilterChange()">
+          <option [ngValue]="null">{{ 'bulletins-page.filters.all-years' | translate }}</option>
+          <option *ngFor="let yr of availableYears" [ngValue]="yr">{{ yr }}</option>
+        </select>
+      </div>
+
+      <div class="bl-filter" *ngIf="series.length > 0">
+        <label for="bulletinSerieSelect" class="bl-filter__label">{{ 'bulletins-page.filters.serie-label' | translate }}</label>
+        <select id="bulletinSerieSelect"
+                class="bl-select bl-select--wide"
+                [(ngModel)]="selectedSerieId"
+                (ngModelChange)="onSerieFilterChange()">
+          <option [ngValue]="null">{{ 'bulletins-page.filters.all-series' | translate }}</option>
+          <option *ngFor="let s of series" [ngValue]="s.id">{{ getSerieDisplayName(s) }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="state === 'loading'" class="bl-status">
+    <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+    <span>{{ 'bulletins-page.states.loading' | translate }}</span>
+  </div>
+
+  <div *ngIf="state === 'error'" class="bl-status bl-status--error">
+    <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+    <span>{{ 'bulletins-page.states.error' | translate }}</span>
+  </div>
+
+  <div *ngIf="state === 'ready' && visiblePeriods.length === 0" class="bl-status">
+    <i class="pi pi-inbox" aria-hidden="true"></i>
+    <span>{{ 'bulletins-page.states.empty' | translate }}</span>
+  </div>
+
+  <div class="bl-list" *ngIf="state === 'ready' && visiblePeriods.length > 0">
+    <article class="bl-card"
+             *ngFor="let period of visiblePeriods"
+             [class.bl-card--expanded]="expandedPeriodKey === getPeriodKey(period)"
+             data-testid="bulletin-period-card">
+      <div class="bl-card__main">
+        <div class="bl-card__info">
+          <div class="bl-card__icon" aria-hidden="true">
+            <i class="pi" [ngClass]="period.month ? 'pi-calendar' : 'pi-book'"></i>
+          </div>
+          <div>
+            <h2 class="bl-card__title">{{ getPeriodTitle(period) }}</h2>
+            <div class="bl-card__stats">
+              <span class="bl-pill bl-pill--total">
+                {{ (period.totalCount === 1 ? 'bulletins-page.card.total-single' : 'bulletins-page.card.total') | translate: { count: period.totalCount } }}
+              </span>
+              <span class="bl-pill bl-pill--in-force">
+                <i class="pi pi-check-circle" aria-hidden="true"></i>
+                {{ 'bulletins-page.card.in-force' | translate: { count: period.inForceCount } }}
+              </span>
+              <span class="bl-pill bl-pill--cancelled">
+                <i class="pi pi-ban" aria-hidden="true"></i>
+                {{ 'bulletins-page.card.cancelled' | translate: { count: period.cancelledCount } }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bl-card__actions">
+          <button type="button"
+                  class="bl-btn bl-btn--secondary"
+                  data-testid="bulletin-toggle-items-btn"
+                  (click)="togglePreview(period)">
+            <i class="pi" [ngClass]="expandedPeriodKey === getPeriodKey(period) ? 'pi-chevron-up' : 'pi-list'" aria-hidden="true"></i>
+            <span>{{ (expandedPeriodKey === getPeriodKey(period) ? 'bulletins-page.card.hide-items' : 'bulletins-page.card.view-items') | translate }}</span>
+          </button>
+
+          <button type="button"
+                  class="bl-btn bl-btn--primary"
+                  data-testid="bulletin-download-pdf-btn"
+                  [disabled]="downloadingKey !== null"
+                  (click)="downloadBulletinPdf(period)">
+            <i class="pi"
+               [ngClass]="downloadingKey === getPeriodKey(period) ? 'pi-spin pi-spinner' : 'pi-file-pdf'"
+               aria-hidden="true"></i>
+            <span>{{ (downloadingKey === getPeriodKey(period) ? 'bulletins-page.card.downloading-pdf' : 'bulletins-page.card.download-pdf') | translate }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bl-preview" *ngIf="expandedPeriodKey === getPeriodKey(period)">
+        <div class="bl-preview__bar">
+          <div class="bl-status-chips" role="group" [attr.aria-label]="'bulletins-page.filters.status-label' | translate">
+            <button type="button"
+                    class="bl-chip"
+                    [class.bl-chip--active]="previewStatusFilter === null"
+                    (click)="onPreviewStatusChange(period, null)">
+              {{ 'bulletins-page.filters.all-statuses' | translate }} ({{ period.totalCount }})
+            </button>
+            <button type="button"
+                    class="bl-chip bl-chip--in-force"
+                    [class.bl-chip--active]="previewStatusFilter === 'PUBLISHED'"
+                    (click)="onPreviewStatusChange(period, 'PUBLISHED')">
+              {{ 'bulletins-page.items.status-in-force' | translate }} ({{ period.inForceCount }})
+            </button>
+            <button type="button"
+                    class="bl-chip bl-chip--cancelled"
+                    [class.bl-chip--active]="previewStatusFilter === 'CANCELLED'"
+                    (click)="onPreviewStatusChange(period, 'CANCELLED')">
+              {{ 'bulletins-page.items.status-cancelled' | translate }} ({{ period.cancelledCount }})
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="previewLoading" class="bl-preview__empty">
+          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+          <span>{{ 'bulletins-page.items.loading' | translate }}</span>
+        </div>
+
+        <div *ngIf="!previewLoading && previewItems.length === 0" class="bl-preview__empty">
+          <span>{{ 'bulletins-page.items.empty' | translate }}</span>
+        </div>
+
+        <div class="bl-table-wrap" *ngIf="!previewLoading && previewItems.length > 0">
+          <table class="bl-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'bulletins-page.items.number' | translate }}</th>
+                <th scope="col">{{ 'bulletins-page.items.area' | translate }}</th>
+                <th scope="col">{{ 'bulletins-page.items.category' | translate }}</th>
+                <th scope="col">{{ 'bulletins-page.items.published-utc' | translate }}</th>
+                <th scope="col">{{ 'bulletins-page.items.status' | translate }}</th>
+                <th scope="col" class="bl-table__col-action"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of previewItems" [class.bl-row--cancelled]="item.status === 'CANCELLED'">
+                <td [attr.data-label]="'bulletins-page.items.number' | translate">
+                  <strong class="bl-item-num">{{ formatItemNumber(item) }}</strong>
+                </td>
+                <td [attr.data-label]="'bulletins-page.items.area' | translate">
+                  {{ formatItemArea(item) || '—' }}
+                </td>
+                <td [attr.data-label]="'bulletins-page.items.category' | translate">
+                  {{ item.warningHazardTypeGeneral ? (item.warningHazardTypeGeneral | formatTypeGeneral) : '—' }}
+                </td>
+                <td [attr.data-label]="'bulletins-page.items.published-utc' | translate">
+                  {{ item.publicationTime | formatDatetime:'UTC' }}
+                </td>
+                <td [attr.data-label]="'bulletins-page.items.status' | translate">
+                  <span class="bl-state-badge"
+                        [class.bl-state-badge--in-force]="item.status === 'PUBLISHED'"
+                        [class.bl-state-badge--cancelled]="item.status === 'CANCELLED'">
+                    {{ (item.status === 'CANCELLED' ? 'bulletins-page.items.status-cancelled' : 'bulletins-page.items.status-in-force') | translate }}
+                  </span>
+                  <small class="bl-cancel-date" *ngIf="item.status === 'CANCELLED' && item.cancellationDate">
+                    {{ 'bulletins-page.items.cancelled-on' | translate: { date: (item.cancellationDate | formatDatetime:'UTC') } }}
+                  </small>
+                </td>
+                <td class="bl-table__col-action">
+                  <button type="button"
+                          class="bl-link-btn"
+                          (click)="openWarningDetail(item)">
+                    <i class="pi pi-eye" aria-hidden="true"></i>
+                    <span>{{ 'bulletins-page.items.view-detail' | translate }}</span>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="bl-pagination" *ngIf="previewTotalPages > 1">
+            <button type="button"
+                    class="bl-page-btn"
+                    [disabled]="previewPage <= 0"
+                    (click)="changePreviewPage(period, previewPage - 1)">
+              <i class="pi pi-chevron-left" aria-hidden="true"></i>
+            </button>
+            <span class="bl-page-indicator">{{ previewPage + 1 }} / {{ previewTotalPages }}</span>
+            <button type="button"
+                    class="bl-page-btn"
+                    [disabled]="previewPage + 1 >= previewTotalPages"
+                    (click)="changePreviewPage(period, previewPage + 1)">
+              <i class="pi pi-chevron-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<shared-warning-modal *ngIf="showWarningModal"
+                      (onClose)="closeWarningModal()"
+                      (onStatusChangeAction)="onWarningStatusChanged()"
+                      [mainWarningsParts]="selectedModalWarningParts"
+                      [drawer]="false">
+</shared-warning-modal>

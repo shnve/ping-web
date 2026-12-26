@@ -22,6 +22,7 @@ import { AccountCreationComponent } from '@app/components/pages/account/creation
 import { AccountValidationComponent } from '@app/components/pages/account/validation/account-validation.component';
 import { SubscriptionChoiceComponent } from '@app/subscription/components/subscription-choice/subscription-choice.component';
 import { AvurnavNoticeComponent } from '@app/components/pages/avurnav-notice/avurnav-notice.component';
+import { BulletinsComponent } from '@app/components/pages/bulletins/bulletins.component';
 import { WarningListPanelComponent } from '@app/components/pages/avurnav-notice/warning-list-panel/warning-list-panel.component';
 import { HomeComponent } from '@app/components/pages/home/home.component';
 import { DataServicesComponent } from '@app/components/pages/data-services/data-services.component';
@@ -99,6 +100,7 @@ import { SubscriptionDeleteFromLinkComponent } from '@app/subscription/component
         BannerComponent,
         HomeComponent,
         DataServicesComponent,
+        BulletinsComponent,
         AvurnavNoticeComponent,
         WarningListPanelComponent,
         NotFoundComponent,

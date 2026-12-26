@@ -173,7 +173,8 @@
       "cartography": "Cartografía (GeoPDF / TIFF)",
       "s124-secom": "Gobernanza S-124 / SECOM",
       "distribution-recipients": "Distribución por correo",
-      "data-services": "Servicios de datos"
+      "data-services": "Servicios de datos",
+      "bulletins": "Boletines"
     },
     "home": "Inicio",
     "avurnav-notice": "Advertencias y avisos",
@@ -4019,6 +4020,73 @@
       "name-required": "Ingrese el nombre de la institución o destinatario (máx. 200 caracteres).",
       "not-found": "El destinatario solicitado ya no existe.",
       "save-generic-error": "No se pudo procesar la operación sobre el destinatario. Verifique los datos e intente nuevamente."
+    }
+  },
+  "bulletins-page": {
+    "eyebrow": "PISAC · Archivo Histórico Oficial",
+    "title": "Boletines Mensuales y Anuales",
+    "lead": "Consulte y descargue los <strong>boletines históricos oficiales del SHOMAR Venezuela</strong> con todas las advertencias náuticas y avisos a los navegantes publicados en cada período, incluyendo tanto las publicaciones <strong>en vigencia</strong> como las <strong>canceladas</strong>.",
+    "badges": {
+      "historical": "En vigencia y canceladas",
+      "utc": "Cobertura UTC oficial",
+      "pdf": "Boletín PDF con portada"
+    },
+    "periodicity": {
+      "monthly": "Boletines Mensuales",
+      "annual": "Boletines Anuales"
+    },
+    "filters": {
+      "year-label": "Año",
+      "all-years": "Todos los años",
+      "serie-label": "Serie",
+      "all-series": "Todas las series",
+      "status-label": "Estado",
+      "all-statuses": "Todos los estados"
+    },
+    "months": {
+      "1": "Enero",
+      "2": "Febrero",
+      "3": "Marzo",
+      "4": "Abril",
+      "5": "Mayo",
+      "6": "Junio",
+      "7": "Julio",
+      "8": "Agosto",
+      "9": "Septiembre",
+      "10": "Octubre",
+      "11": "Noviembre",
+      "12": "Diciembre"
+    },
+    "card": {
+      "annual-title": "Boletín Anual {{year}}",
+      "monthly-title": "{{month}} {{year}}",
+      "total": "{{count}} publicaciones",
+      "total-single": "1 publicación",
+      "in-force": "{{count}} en vigencia",
+      "cancelled": "{{count}} canceladas",
+      "view-items": "Ver publicaciones",
+      "hide-items": "Ocultar publicaciones",
+      "download-pdf": "Descargar PDF",
+      "downloading-pdf": "Generando PDF…"
+    },
+    "items": {
+      "number": "Número",
+      "area": "Área general / Localidad",
+      "category": "Categoría",
+      "published-utc": "Publicación (UTC)",
+      "status": "Estado",
+      "status-in-force": "En vigencia",
+      "status-cancelled": "Cancelado",
+      "cancelled-on": "Cancelado: {{date}}",
+      "view-detail": "Ver ficha",
+      "empty": "No hay publicaciones para el filtro seleccionado en este período.",
+      "loading": "Cargando publicaciones del período…"
+    },
+    "states": {
+      "loading": "Cargando períodos disponibles…",
+      "error": "No se pudieron cargar los boletines disponibles. Intente nuevamente en unos instantes.",
+      "empty": "Aún no existen publicaciones históricas registradas para los criterios seleccionados.",
+      "download-error": "No se pudo descargar el boletín PDF en este momento. Intente nuevamente."
     }
   }
 }

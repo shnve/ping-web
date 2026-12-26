@@ -90,6 +90,11 @@ export class MenuComponent implements OnInit, OnChangeLang {
           label: this.translate.instant('menu.nav.contributions'),
           icon: 'pi pi-send',
           routerLink: '/sign-in-up'
+        },
+        {
+          label: this.translate.instant('menu.nav.bulletins'),
+          icon: 'pi pi-file-pdf',
+          routerLink: '/bulletins'
         }
       );
     }
@@ -100,6 +105,13 @@ export class MenuComponent implements OnInit, OnChangeLang {
       if (this.authService.hasRoleServiceUser() || this.authService.isPublicUser() || this.authService.isSurveyOwnerOnAnyServiceWithAnyRole()) {
         this.addContributionItems(this.items);
       }
+
+      // PISAC: acceso publico a Boletines Mensuales y Anuales ubicado justo al lado de Contribuciones
+      this.items.push({
+        label: this.translate.instant('menu.nav.bulletins'),
+        icon: 'pi pi-file-pdf',
+        routerLink: '/bulletins'
+      });
 
       if (this.authService.hasRoleServiceUser()) {
         this.addFolderItems(this.items);

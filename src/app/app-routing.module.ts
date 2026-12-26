@@ -8,6 +8,7 @@ import { AccountCreationComponent } from './components/pages/account/creation/ac
 import { AccountEditComponent } from './components/pages/account/edit/account-edit.component';
 import { AccountValidationComponent } from './components/pages/account/validation/account-validation.component';
 import { AvurnavNoticeComponent } from './components/pages/avurnav-notice/avurnav-notice.component';
+import { BulletinsComponent } from './components/pages/bulletins/bulletins.component';
 import { HomeComponent } from './components/pages/home/home.component';
 import { DataServicesComponent } from './components/pages/data-services/data-services.component';
 import { NotFoundComponent } from './components/pages/not-found/not-found.component';
@@ -59,6 +60,14 @@ const routes: Routes = [
       layout: 'map'
     },
     title: 'menu.georegulation-visu'
+  },
+  {
+    path: 'bulletins',
+    component: BulletinsComponent,
+    data: {
+      breadcrumb: 'menu.nav.bulletins'
+    },
+    title: 'menu.nav.bulletins'
   },
   {
     path: 'sign-in-up',

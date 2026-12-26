@@ -116,6 +116,7 @@ export const environment = {
   },
   api: {
     areas: 'api/areas',
+    bulletins: 'api/bulletins',
     cartography: {
       bandExtents: 'api/cartography/band-extents'
     },
